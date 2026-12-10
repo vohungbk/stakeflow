@@ -61,3 +61,10 @@ M2 should use the PRD and user stories as the source of truth for:
 - Wallet, network, and transaction states.
 
 Do not add product features during design without recording the scope change in the PRD.
+
+## Status (recorded in M3.1)
+
+- Product scope: completed. All completion criteria above are checked.
+- M1 is the baseline for implementation.
+- Technical decisions that depend on M4 remain unresolved (PRD section 11).
+- The document headers still read "Proposed baseline" and most entries in `05-product-decisions.md` read "Proposed". They were written in the first commit and not changed since. M3.1 does not change them or approve any business rule.

@@ -1,0 +1,94 @@
+# M3 - Technical Foundation
+
+## 1. Objective
+
+Define the architecture, then initialize an empty but working project foundation. No product features.
+
+## 2. Parts
+
+| Part | Content | Status |
+|---|---|---|
+| M3.1 | Architecture and technical decisions (documents only) | Approved by the product owner on 2026-12-10 |
+| M3.2 | Workspace foundation: `.gitignore`, pnpm, Turborepo, shared config, version pins, remove `.DS_Store` | Not started |
+| M3.3 | Skeletons: web, API, contracts, shared. Database foundation (local PostgreSQL, Prisma setup) | Not started |
+| M3.4 | Environment examples, README setup, CI for lint, type check, build and tests | Not started |
+
+The split into M3.2 to M3.4 is Recommended.
+
+## 3. M3.1 deliverables
+
+- [x] `docs/architecture/system-architecture.md`
+- [x] `docs/architecture/technology-stack.md`
+- [x] `docs/architecture/repository-structure.md`
+- [x] `docs/architecture/data-flow.md`
+- [x] `docs/architecture/security-architecture.md`
+- [x] `docs/architecture/integration-strategy.md`
+- [x] `docs/adr/0001-modular-monolith.md`
+- [x] `docs/adr/0002-web3-wallet-integration.md`
+- [x] `docs/adr/0003-smart-contract-tooling.md`
+- [x] `docs/adr/0004-onchain-data-and-indexing.md`
+- [x] `docs/roadmap/M3-technical-foundation.md`
+- [x] Final reconciliation
+- [x] Product owner approval of Recommended items (2026-12-10)
+
+## 4. M3 foundation exit criteria
+
+- Given a fresh clone, when the developer follows the README, then install, lint, type check and build succeed.
+- Given the skeleton API, when health is requested, then it reports database connectivity.
+- Given the repository, when it is scanned, then no secret is committed.
+- No staking, reward, wallet or indexing feature is implemented.
+
+## 5. M3.1 final reconciliation
+
+### 5.1 Decisions confirmed
+
+These come from M1 or from the M3.1 briefs.
+
+- M1 is the primary product scope and the implementation baseline.
+- Modular monolith, non-custodial, Sepolia only, contracts authoritative.
+- The database is an indexed read model.
+- The frontend owns immediate transaction feedback. The indexer owns confirmed event history.
+- Approval is an on-chain transaction, not a history category.
+- Prefer stable releases. Prisma stays on the stable 7 line.
+
+### 5.2 Conflicts resolved
+
+M1 and M2 documents are not edited for these points. Implementation follows the resolution.
+
+| ID | Discrepancy | Resolution |
+|---|---|---|
+| C-01 | The M2 screen spec has Approval as a history type and filter. FR-09 and US-11 do not | No Approval category or filter |
+| C-02 | M2 history has a Status column and M2 lists rejected and reverted states. These produce no contract events | History shows indexed and finalized state. Rejected and reverted appear only in transaction feedback |
+| C-03 | M2 lists Pending and Claimable rewards separately. BR-05 says "pending and claimable" and FR-04 says "pending/claimable", without defining two metrics. US-08 describes pending rewards as what is claimable | One value, labelled "Pending rewards" |
+| C-04 | PRD section 6 mentions app preferences in Settings. M2 forbids unrelated preferences, and M1 names none | Wallet address, network, network status, disconnect |
+| C-05 | M2 is completed in Figma, but the checklist is unchecked and no link or handoff export is in the repository | Completion recorded in the M2 roadmap with a URL placeholder |
+| C-06 | M1 documents say "Proposed" although the M1 criteria are complete | Status recorded in the M1 roadmap |
+
+Any other design element without an M1 requirement is not implemented without a PRD change.
+
+If M4 introduces a claimable amount that differs from pending rewards (funding limit, PRD section 11), the PRD must be changed first.
+
+### 5.3 Deferred decisions
+
+| Decision | When |
+|---|---|
+| Token arrangement, reward model, pause behavior, rate updates, admin model, funding limits, APR display, test token distribution, exact event names, Solidity version | M4 |
+| Confirmation policy (indexer depth, UI count) | Before indexer implementation |
+| Admin events versus the history address filter | API specification |
+| Hosting, RPC provider | Deployment milestone (RPC provider is needed before indexer work) |
+| End-to-end test tool | When the UI exists |
+
+### 5.4 Version compatibility decisions
+
+See `docs/architecture/technology-stack.md`. Summary: Node 24, TypeScript 6.0.3, Next.js 16.5.1, NestJS 12.6.3, Prisma 7.10.1, ESLint 10.16.0 without `eslint-config-next`, Hardhat 3.25.0, PostgreSQL 18.
+
+### 5.5 Remaining prerequisites for M3.2
+
+1. M3.1 documents committed.
+2. Node 24.15 or later (local: 24.22.1) and Corepack for pnpm 11.29.0 (local pnpm: 10.2.0).
+
+The Figma URL and the M4 decisions do not block M3.2.
+
+## 6. Next milestone
+
+M3.2 - Workspace foundation. Its first task is `.gitignore`, then removing `.DS_Store` from tracking. M4 contract specification follows the foundation.

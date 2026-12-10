@@ -183,3 +183,17 @@ M3 should define and initialize:
 - Code conventions.
 
 M3 should establish the technical foundation only. Full feature implementation belongs to subsequent milestones.
+
+## 8. Completion record (recorded in M3.1)
+
+M2 is completed in Figma, as reported by the product owner. The Figma file was not inspected because no link or export is in the repository. The checklist in section 6 is left unchanged for the same reason.
+
+**Figma URL:** _not provided - add the link here_
+
+| Deliverable | Items (as specified for M2) |
+|---|---|
+| Desktop screens | Dashboard, Staking, Transactions, Admin, Settings |
+| Mobile screens | Dashboard, Staking, Transactions, Admin, Settings |
+| Prototype flows | Connect wallet, Stake (with approval), Unstake, Claim rewards, Admin (including unauthorized state) |
+
+Where the design differs from M1, M1 takes precedence. See `M3-technical-foundation.md`, section "M3.1 final reconciliation".
