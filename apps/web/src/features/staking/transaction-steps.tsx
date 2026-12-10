@@ -1,0 +1,36 @@
+import { SectionCard } from '@/components/section-card';
+import { Badge } from '@/components/ui/badge';
+import { TOKEN_SYMBOL } from '@/lib/constants';
+
+const STEPS = [
+  { title: `Approve ${TOKEN_SYMBOL}`, detail: 'Allow the pool to use your tokens' },
+  { title: `Stake ${TOKEN_SYMBOL}`, detail: 'Deposit tokens into the pool' },
+];
+
+export function TransactionSteps() {
+  return (
+    <SectionCard
+      id="steps-heading"
+      title="Transaction steps"
+      description="Each step is a separate on-chain transaction. Approval is needed only when required."
+    >
+      <ol className="divide-y border-t">
+        {STEPS.map((step, index) => (
+          <li key={step.title} className="flex items-center gap-3 py-3">
+            <span
+              className="bg-selected text-selected-foreground flex size-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold"
+              aria-hidden
+            >
+              {index + 1}
+            </span>
+            <div className="mr-auto">
+              <p className="text-sm font-semibold">{step.title}</p>
+              <p className="text-muted-foreground text-xs">{step.detail}</p>
+            </div>
+            <Badge variant="neutral">Not started</Badge>
+          </li>
+        ))}
+      </ol>
+    </SectionCard>
+  );
+}

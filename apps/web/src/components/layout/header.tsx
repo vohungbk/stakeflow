@@ -1,0 +1,28 @@
+import { WalletMenu } from '@/features/wallet/wallet-menu';
+import { Breadcrumb } from './breadcrumb';
+import { Logo } from './logo';
+import { NetworkIndicator } from './network-indicator';
+
+export function Header() {
+  return (
+    <header className="bg-card sticky top-0 z-40 border-b">
+      <div className="flex min-h-19 flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-10">
+        <div className="lg:hidden">
+          <Logo />
+        </div>
+        <div className="hidden lg:mr-auto lg:block">
+          <Breadcrumb />
+        </div>
+        <div className="lg:order-last">
+          <WalletMenu />
+        </div>
+        <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
+          <NetworkIndicator />
+          <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase lg:hidden">
+            Testnet only
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+}

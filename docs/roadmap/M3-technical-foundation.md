@@ -8,12 +8,29 @@ Define the architecture, then initialize an empty but working project foundation
 
 | Part | Content | Status |
 |---|---|---|
-| M3.1 | Architecture and technical decisions (documents only) | Approved by the product owner on 2026-12-10 |
-| M3.2 | Monorepo foundation: workspace, shared config, web and API skeletons, environment example, README | Implemented, awaiting review |
-| M3.3 | Contracts and shared packages. Database foundation (local PostgreSQL, Prisma setup) | Not started |
-| M3.4 | CI for lint, type check, build and tests | Not started |
+| M3.1 | Architecture and Technical Decisions | Approved by the product owner on 2026-12-10 |
+| M3.2 | Monorepo Foundation | Implemented, awaiting review |
+| M3.3 | Frontend Foundation | Implemented, awaiting review |
+| M3.4 | Backend and Database Foundation | Not started |
+| M3.5 | Smart Contract Workspace | Not started |
+| M3.6 | Integration and Foundation Review | Not started |
 
-The M3.2 brief moved the app skeletons, environment example and README into M3.2.
+The M3.2 brief moved the app skeletons, environment example and README into M3.2. Shared packages are created only when an implementation needs them. CI is not assigned to a part yet.
+
+### M3.3 checklist
+
+The database foundation belongs to M3.4 and the smart contract workspace to M3.5.
+
+- [x] Design tokens from the M2 Figma variables, dark only
+- [x] Desktop sidebar, mobile bottom navigation, header
+- [x] Wallet and network UI placeholders
+- [x] shadcn/ui components and shared states
+- [x] Dashboard, Staking, Transactions, Admin, Settings
+- [x] Admin access states, with no controls unless authorized
+- [x] Keyboard review, loading and error states checked
+- [x] Type check, lint, build and manual check at 1440px and 390px
+- [x] Comparison with the Figma file (partial, see M3.3.1)
+- [ ] Product owner review
 
 ### M3.2 checklist
 
@@ -27,6 +44,19 @@ The M3.2 brief moved the app skeletons, environment example and README into M3.2
 - [x] Install, lint, type check, build and format check pass locally
 - [ ] Verified from a fresh clone
 - [ ] Product owner review
+
+### M3.3.1 Figma design alignment
+
+Implemented, awaiting review. Colors come from the Figma variables. M1 and the decisions in section 5.2 still apply, so there is no Approval filter and there is one reward value.
+
+Compared with Figma: Foundation (tokens), desktop Dashboard (disconnected), Staking (approval required), Transactions, Admin, Admin states, Settings, and the mobile disconnected Dashboard.
+
+Awaiting Figma verification:
+
+- All other mobile screens. Their layout is the desktop content stacked in one column.
+- Other Staking variants, including Unstake. Transaction steps show for Stake only.
+- Connected, pending, success, error and paused states, dialogs and toasts.
+- Component details in the Foundation page below the primary and secondary buttons.
 
 ## 3. M3.1 deliverables
 
@@ -104,4 +134,4 @@ The Figma URL and the M4 decisions do not block M3.2.
 
 ## 6. Next milestone
 
-M3.2 - Workspace foundation. Its first task is `.gitignore`, then removing `.DS_Store` from tracking. M4 contract specification follows the foundation.
+M3.4 - Backend and Database Foundation, after the owner reviews M3.3. M3.5 and M3.6 follow. M4 contract specification follows the foundation.

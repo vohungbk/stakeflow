@@ -1,1 +1,108 @@
 @import 'tailwindcss';
+
+/* StakeFlow is dark only. M2 defines no light theme. */
+@custom-variant dark (&:is(.dark *));
+
+/* Color values come from the variables of the M2 Figma file. */
+:root {
+  color-scheme: dark;
+
+  --background: #101827;
+  --foreground: #f4f6fb;
+  --surface: #18263a;
+  --surface-elevated: #202f45;
+  --primary: #7658f5;
+  --primary-foreground: #ffffff;
+  --success: #18b88a;
+  --success-foreground: #101827;
+  --warning: #f5a623;
+  --warning-foreground: #101827;
+  --destructive: #ef6262;
+  --destructive-foreground: #101827;
+  --muted-foreground: #aab5c8;
+  --border: #2b3a50;
+
+  /* Controls */
+  --action: #6345dc;
+  --action-hover: #6a49df;
+  --action-pressed: #5033bc;
+  --action-foreground: #ffffff;
+  --control-border: #62748f;
+  --disabled-foreground: #8593aa;
+  --focus: #aa9bff;
+
+  /* Tinted surfaces for selection, badges and notices */
+  --selected: #30284e;
+  --info: #94b8ff;
+  --info-surface: #253758;
+  --success-surface: #173933;
+  --warning-surface: #403321;
+  --destructive-surface: #402b38;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface-elevated);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--surface-elevated);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--surface-elevated);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--surface-elevated);
+  --color-accent-foreground: var(--foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--control-border);
+  --color-ring: var(--focus);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-pressed: var(--action-pressed);
+  --color-action-foreground: var(--action-foreground);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-focus: var(--focus);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--focus);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-success-surface: var(--success-surface);
+  --color-warning-surface: var(--warning-surface);
+  --color-destructive-surface: var(--destructive-surface);
+
+  /* Radius: small 8, inputs and buttons 10, cards 16, modals 20 */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/*
+ * One visible focus indicator for every control. It is outside the layers on
+ * purpose, so component utilities such as `outline-none` cannot remove it.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 2px;
+}

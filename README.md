@@ -2,7 +2,7 @@
 
 Non-custodial ERC-20 staking dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no audit.
 
-Current state: M3.2 monorepo foundation. No product feature is implemented.
+Current state: M3.3 frontend foundation. No product feature is implemented.
 
 ## Requirements
 
@@ -38,10 +38,10 @@ Run from the repository root.
 
 To run one app: `pnpm --filter @stakeflow/web dev` or `pnpm --filter @stakeflow/api dev`.
 
-| App | URL                   | What it does now                                 |
-| --- | --------------------- | ------------------------------------------------ |
-| web | http://localhost:3000 | One static page                                  |
-| api | http://localhost:3001 | Starts with no endpoints. Every path returns 404 |
+| App | URL                   | What it does now                                                      |
+| --- | --------------------- | --------------------------------------------------------------------- |
+| web | http://localhost:3000 | Five pages with placeholder content. No wallet, contract or API calls |
+| api | http://localhost:3001 | Starts with no endpoints. Every path returns 404                      |
 
 If port 3000 is busy, Next.js picks another port and prints it. The API does not: set `PORT` in `apps/api/.env`, and set `CORS_ORIGIN` to the web URL.
 
@@ -78,3 +78,15 @@ Rules:
 Apps never import each other. `packages/contracts` and `packages/shared` are added when they have content. See `docs/architecture/repository-structure.md`.
 
 Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
+
+## Web app layout
+
+| Path in `apps/web/src`                     | Content                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| `app/`                                     | Routes: `/dashboard`, `/staking`, `/transactions`, `/admin`, `/settings` |
+| `components/ui/`                           | shadcn/ui components                                                     |
+| `components/layout/`, `components/states/` | App shell and shared states                                              |
+| `features/`                                | wallet, pool, position, staking, history, admin                          |
+| `lib/`                                     | Constants and utilities                                                  |
+
+Design tokens are in `app/globals.css`. The theme is dark only. The first build downloads the Inter font from Google Fonts.
