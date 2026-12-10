@@ -4,3 +4,8 @@ packages:
 
 saveExact: true
 engineStrict: true
+
+# Prisma checks the Node.js version and downloads its schema engine on install.
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true

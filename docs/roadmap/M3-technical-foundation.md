@@ -11,11 +11,24 @@ Define the architecture, then initialize an empty but working project foundation
 | M3.1 | Architecture and Technical Decisions | Approved by the product owner on 2026-12-10 |
 | M3.2 | Monorepo Foundation | Implemented, awaiting review |
 | M3.3 | Frontend Foundation | Implemented, awaiting review |
-| M3.4 | Backend and Database Foundation | Not started |
+| M3.4 | Backend and Database Foundation | Implemented, awaiting review |
 | M3.5 | Smart Contract Workspace | Not started |
 | M3.6 | Integration and Foundation Review | Not started |
 
 The M3.2 brief moved the app skeletons, environment example and README into M3.2. Shared packages are created only when an implementation needs them. CI is not assigned to a part yet.
+
+### M3.4 checklist
+
+- [x] Module boundaries: config, database, health, chain, indexer, transactions
+- [x] Prisma 7 with the PostgreSQL adapter, environment validation, lifecycle handling
+- [x] Initial migration for indexed events and indexer checkpoints
+- [x] Liveness and readiness endpoints, readiness 503 without a database
+- [x] Type check, lint, build and format check pass locally
+- [x] Migration and endpoints checked on PostgreSQL 16.3
+- [ ] Checked on PostgreSQL 18, the pinned version
+- [ ] Product owner review
+
+Not part of M3.4: indexing, RPC access, history endpoints, RPC and indexer lag in health, API schemas in `packages/shared`, and tests. Open schema points are in `docs/architecture/database-schema.md`.
 
 ### M3.3 checklist
 
@@ -134,4 +147,4 @@ The Figma URL and the M4 decisions do not block M3.2.
 
 ## 6. Next milestone
 
-M3.4 - Backend and Database Foundation, after the owner reviews M3.3. M3.5 and M3.6 follow. M4 contract specification follows the foundation.
+M3.5 - Smart Contract Workspace, after the owner reviews M3.4. M3.6 follows. M4 contract specification follows the foundation.
