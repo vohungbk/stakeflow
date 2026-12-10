@@ -9,11 +9,24 @@ Define the architecture, then initialize an empty but working project foundation
 | Part | Content | Status |
 |---|---|---|
 | M3.1 | Architecture and technical decisions (documents only) | Approved by the product owner on 2026-12-10 |
-| M3.2 | Workspace foundation: `.gitignore`, pnpm, Turborepo, shared config, version pins, remove `.DS_Store` | Not started |
-| M3.3 | Skeletons: web, API, contracts, shared. Database foundation (local PostgreSQL, Prisma setup) | Not started |
-| M3.4 | Environment examples, README setup, CI for lint, type check, build and tests | Not started |
+| M3.2 | Monorepo foundation: workspace, shared config, web and API skeletons, environment example, README | Implemented, awaiting review |
+| M3.3 | Contracts and shared packages. Database foundation (local PostgreSQL, Prisma setup) | Not started |
+| M3.4 | CI for lint, type check, build and tests | Not started |
 
-The split into M3.2 to M3.4 is Recommended.
+The M3.2 brief moved the app skeletons, environment example and README into M3.2.
+
+### M3.2 checklist
+
+- [x] pnpm workspace and Turborepo
+- [x] Shared TypeScript and ESLint presets (`packages/config`)
+- [x] Prettier, `.editorconfig`, `.gitignore`, version pins
+- [x] `.DS_Store` removed from tracking
+- [x] `apps/web` and `apps/api` skeletons
+- [x] API environment validation and `.env.example`
+- [x] README
+- [x] Install, lint, type check, build and format check pass locally
+- [ ] Verified from a fresh clone
+- [ ] Product owner review
 
 ## 3. M3.1 deliverables
 
