@@ -12,10 +12,24 @@ Define the architecture, then initialize an empty but working project foundation
 | M3.2 | Monorepo Foundation | Implemented, awaiting review |
 | M3.3 | Frontend Foundation | Implemented, awaiting review |
 | M3.4 | Backend and Database Foundation | Implemented, awaiting review |
-| M3.5 | Smart Contract Workspace | Not started |
+| M3.5 | Smart Contract Workspace | Approved by the product owner on 2026-12-11 |
 | M3.6 | Integration and Foundation Review | Not started |
 
 The M3.2 brief moved the app skeletons, environment example and README into M3.2. Shared packages are created only when an implementation needs them. CI is not assigned to a part yet.
+
+### M3.5 checklist
+
+The M3.5 brief moved the minimum contract specification and the staking contract from M4 into M3.5. This replaces the "no staking or reward feature" line in section 4 for the contract only.
+
+- [x] Contract decisions confirmed by the product owner (token, reward, pause, admin)
+- [x] `packages/contracts` with Hardhat 3, Solidity 0.8.39, OpenZeppelin 5.6.1
+- [x] Staking contract and mock ERC-20 token
+- [x] Ignition deployment, deployment record, ABI export
+- [x] Compile, type check, lint, build and format check pass locally
+- [x] Manual verification on a local Hardhat node
+- [ ] Sepolia deployment and source verification
+- [ ] Automated contract tests (excluded by the M3.5 brief, required by ADR 0003 and the security architecture)
+- [x] Product owner review
 
 ### M3.4 checklist
 
@@ -147,4 +161,4 @@ The Figma URL and the M4 decisions do not block M3.2.
 
 ## 6. Next milestone
 
-M3.5 - Smart Contract Workspace, after the owner reviews M3.4. M3.6 follows. M4 contract specification follows the foundation.
+M3.6 - Integration and Foundation Review, after the owner reviews M3.5. M4 covers what remains of the contract work: review of `docs/architecture/smart-contract-spec.md` and contract tests.

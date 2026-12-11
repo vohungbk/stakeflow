@@ -20,7 +20,7 @@
 | API tooling | @nestjs/cli, @nestjs/schematics | 12.0.15, 12.0.17 |
 | ORM | prisma, @prisma/client, @prisma/adapter-pg | 7.10.1 |
 | Database | PostgreSQL | 18 |
-| Contracts | Solidity | 0.8.x, exact version set in M4 |
+| Contracts | Solidity | 0.8.39 (set in M3.5) |
 | Contract libraries | @openzeppelin/contracts | 5.6.1 |
 | Contract tooling | hardhat, @nomicfoundation/hardhat-toolbox-viem | 3.25.0, 5.0.7 |
 | Lint | eslint, @eslint/js | 10.16.0, 10.0.1 |

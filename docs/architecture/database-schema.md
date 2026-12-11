@@ -23,7 +23,7 @@ Choices made in M3.4:
 
 | Point                                                                  | Decide before            |
 | ---------------------------------------------------------------------- | ------------------------ |
-| Event names and fields, and whether other columns are needed           | M4 contract specification |
+| Whether the contract events need other columns (`smart-contract-spec.md`, section 6) | Indexer implementation |
 | Stored address form (lower case or EIP-55 checksum). Only one is used  | Indexer implementation   |
 | Confirmation depth and reorganization limits                           | Indexer implementation   |
 | History filters, pagination and how admin events combine with accounts | API specification        |

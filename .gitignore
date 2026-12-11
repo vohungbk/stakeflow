@@ -24,3 +24,9 @@ coverage/
 # OS and editor
 .DS_Store
 .idea/
+
+# Hardhat output and local chain records
+packages/contracts/artifacts/
+packages/contracts/cache/
+packages/contracts/ignition/deployments/chain-31337/
+packages/contracts/deployments/31337.json

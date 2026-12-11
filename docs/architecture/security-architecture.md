@@ -18,7 +18,7 @@
 - The contract is the only authority. Every privileged function checks it.
 - The web app reads admin identity from the contract to show or hide Admin, and shows access denied otherwise.
 - The API has no admin endpoints and no admin role.
-- Recommended: a single owner (PD-09). The exact mechanism and transfer or renounce policy are Open (M4).
+- Recommended: a single owner (PD-09). Decided in M3.5: `Ownable2Step`, renounce disabled.
 
 ## 3. Threats and controls
 
@@ -27,7 +27,7 @@
 | Reentrancy, unsafe token transfers | OpenZeppelin `ReentrancyGuard` and `SafeERC20`, checks-effects-interactions |
 | Reward math errors | Specification first (M4), unit, fuzz and invariant tests |
 | Unauthorized admin call | On-chain access control, tests for non-admin calls |
-| Claims above funding | Funding limit rule, Open (M4) |
+| Claims above funding | Accrual only from the funded budget (`smart-contract-spec.md`) |
 | Unlimited allowance abuse | Request the exact amount (Recommended) |
 | Wrong chain transaction | Chain check before every write |
 | Fake token or contract address | Addresses come from versioned deployment files, not user input |

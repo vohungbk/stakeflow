@@ -2,7 +2,7 @@
 
 Non-custodial ERC-20 staking dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no audit.
 
-Current state: M3.4 backend and database foundation. No product feature is implemented.
+Current state: M3.5 smart contract workspace. The web app and API do not use the contracts yet.
 
 ## Requirements
 
@@ -64,11 +64,13 @@ Run from the repository root.
 | Command             | Action                          |
 | ------------------- | ------------------------------- |
 | `pnpm dev`          | Start web and API in watch mode |
-| `pnpm build`        | Build both apps                 |
+| `pnpm build`        | Compile contracts, build apps   |
 | `pnpm lint`         | Lint all packages               |
-| `pnpm typecheck`    | Type check both apps            |
+| `pnpm typecheck`    | Type check apps and contracts   |
 | `pnpm format`       | Format files with Prettier      |
 | `pnpm format:check` | Check formatting                |
+
+Contract commands, local deployment and Sepolia deployment: `packages/contracts/README.md`. The first compile downloads the Solidity compiler.
 
 To run one app: `pnpm --filter @stakeflow/web dev` or `pnpm --filter @stakeflow/api dev`.
 
@@ -108,14 +110,15 @@ Rules:
 
 ## Structure and ownership
 
-| Path              | Package             | Owns                               | May import   |
-| ----------------- | ------------------- | ---------------------------------- | ------------ |
-| `apps/web`        | `@stakeflow/web`    | Next.js UI                         | `packages/*` |
-| `apps/api`        | `@stakeflow/api`    | NestJS API and indexer module      | `packages/*` |
-| `packages/config` | `@stakeflow/config` | TypeScript and ESLint presets      | No app       |
-| `docs`            | -                   | Product and architecture documents | -            |
+| Path                 | Package                | Owns                               | May import        |
+| -------------------- | ---------------------- | ---------------------------------- | ----------------- |
+| `apps/web`           | `@stakeflow/web`       | Next.js UI                         | `packages/*`      |
+| `apps/api`           | `@stakeflow/api`       | NestJS API and indexer module      | `packages/*`      |
+| `packages/config`    | `@stakeflow/config`    | TypeScript and ESLint presets      | No app            |
+| `packages/contracts` | `@stakeflow/contracts` | Solidity, deployment, ABIs         | `packages/config` |
+| `docs`               | -                      | Product and architecture documents | -                 |
 
-Apps never import each other. `packages/contracts` and `packages/shared` are added when they have content. See `docs/architecture/repository-structure.md`.
+Apps never import each other. `packages/shared` is added when it has content. See `docs/architecture/repository-structure.md`.
 
 Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
 

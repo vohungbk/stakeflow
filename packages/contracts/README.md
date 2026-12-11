@@ -1,0 +1,118 @@
+# @stakeflow/contracts
+
+Solidity contracts for StakeFlow. Local Hardhat network and Ethereum Sepolia only. Test tokens only, no real funds, no mainnet. Not audited.
+
+Specification: `docs/architecture/smart-contract-spec.md`.
+
+## Layout
+
+| Path                   | Content                                          |
+| ---------------------- | ------------------------------------------------ |
+| `contracts/`           | `StakeFlowStaking`, `mocks/MockERC20`            |
+| `ignition/modules/`    | Deployment module                                |
+| `scripts/`             | ABI export, deployment record                    |
+| `deployments/`         | Public addresses and deployment blocks per chain |
+| `src/`                 | Package entry point. `src/generated/` is built   |
+| `artifacts/`, `cache/` | Hardhat output, not committed                    |
+
+## Commands
+
+Prefix each with `pnpm --filter @stakeflow/contracts`.
+
+| Command             | Action                                   |
+| ------------------- | ---------------------------------------- |
+| `compile`           | Compile. ABIs are in `artifacts/`        |
+| `build`             | Compile, export ABIs, build `dist/`      |
+| `typecheck`, `lint` | Checks. Run `build` before `typecheck`   |
+| `clean:build`       | Remove artifacts, cache and build output |
+| `node:local`        | Start a local chain on `127.0.0.1:8545`  |
+| `deploy:local`      | Deploy to the running local chain        |
+| `deploy:sepolia`    | Deploy to Sepolia                        |
+| `verify:sepolia`    | Verify the source on Etherscan           |
+
+The first compile downloads the Solidity compiler.
+
+## Local deployment
+
+In one terminal:
+
+```bash
+pnpm --filter @stakeflow/contracts node:local
+```
+
+In a second terminal:
+
+```bash
+pnpm --filter @stakeflow/contracts deploy:local
+```
+
+This deploys two mock tokens and the staking contract, owned by the first local account, and writes `deployments/31337.json`. Each run starts a fresh local deployment record. Both local files are ignored by git.
+
+The pool starts with no reward budget. As owner: `mint` reward tokens, `approve` the staking contract, then call `fundRewards`.
+
+## Sepolia deployment
+
+Not performed yet.
+
+Needed:
+
+- A Sepolia RPC URL from any provider. The project has not chosen one.
+- A new wallet used only for testnet, with Sepolia ETH for gas.
+- An Etherscan API key for verification.
+- An approved reward rate. It cannot change later.
+
+1. Store the secrets in the encrypted Hardhat keystore:
+
+```bash
+pnpm --filter @stakeflow/contracts exec hardhat keystore set SEPOLIA_RPC_URL
+```
+
+```bash
+pnpm --filter @stakeflow/contracts exec hardhat keystore set SEPOLIA_DEPLOYER_PRIVATE_KEY
+```
+
+```bash
+pnpm --filter @stakeflow/contracts exec hardhat keystore set ETHERSCAN_API_KEY
+```
+
+2. Deploy and verify:
+
+```bash
+pnpm --filter @stakeflow/contracts deploy:sepolia
+```
+
+```bash
+pnpm --filter @stakeflow/contracts verify:sepolia
+```
+
+3. Commit `deployments/11155111.json` and `ignition/deployments/chain-11155111/`.
+
+Ignition resumes an existing Sepolia deployment. A second run does not create new contracts.
+
+### Other reward rate or owner
+
+Create a parameters file, for example `ignition/parameters.json`:
+
+```json
+{ "StakeFlowModule": { "rewardRate": "10000000000000000n", "owner": "0x..." } }
+```
+
+`rewardRate` is in wei of the reward token per second. Then run:
+
+```bash
+pnpm --filter @stakeflow/contracts exec hardhat ignition deploy ignition/modules/StakeFlow.ts --network sepolia --parameters ignition/parameters.json
+```
+
+```bash
+pnpm --filter @stakeflow/contracts exec hardhat run scripts/record-deployment.ts --network sepolia
+```
+
+## Environment variables
+
+| Name                           | Needed for         | Secret |
+| ------------------------------ | ------------------ | ------ |
+| `SEPOLIA_RPC_URL`              | Sepolia commands   | Yes    |
+| `SEPOLIA_DEPLOYER_PRIVATE_KEY` | Sepolia deployment | Yes    |
+| `ETHERSCAN_API_KEY`            | `verify:sepolia`   | Yes    |
+
+Hardhat reads an environment variable first, then the keystore. It does not load `.env` files. Local commands need none of these.

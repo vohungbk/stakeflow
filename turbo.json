@@ -16,6 +16,12 @@
     },
     "db:generate": {
       "cache": false
+    },
+    "@stakeflow/contracts#build": {
+      "outputs": ["dist/**", "src/generated/**", "artifacts/**", "cache/**"]
+    },
+    "@stakeflow/contracts#typecheck": {
+      "dependsOn": ["build"]
     }
   }
 }

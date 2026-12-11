@@ -9,3 +9,5 @@ engineStrict: true
 allowBuilds:
   '@prisma/engines': true
   prisma: true
+  # esbuild (through Hardhat's tsx) works without its install script.
+  esbuild: false

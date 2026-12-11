@@ -32,7 +32,7 @@
 
 - The API checks the RPC chain ID at startup and stops on mismatch.
 - A redeployment changes the address and deployment block. The checkpoint is keyed by chain ID and contract address, so old data is not mixed with new data.
-- Test tokens come from a documented mint or faucet flow. The mechanism is Open (M4).
+- Test tokens come from a documented mint or faucet flow. The mock tokens have a public, capped `mint` (M3.5).
 
 ## 4. Delivery order
 

@@ -223,6 +223,8 @@ The MVP is accepted when:
 
 These decisions must be finalized in M4 contract specification, before contract implementation:
 
+> Update (M3.5, 2026-12-11): items 1 to 6 and 9 are decided. See `docs/architecture/smart-contract-spec.md`.
+
 1. **Token arrangement:** separate staking and reward mock tokens, or one token for both. Recommended: separate mock tokens to make funding and accounting explicit.
 2. **Reward model:** fixed reward rate with reward-per-token accounting; define precision scale, rate units, and update semantics.
 3. **Pause behavior:** explicitly define whether pause blocks new stakes only, or also claims/withdrawals. Recommended user-protection posture: pause new stakes and admin-sensitive configuration while preserving user exits and claims where safe.
