@@ -1,7 +1,7 @@
 import { WalletMenu } from '@/features/wallet/wallet-menu';
 import { Breadcrumb } from './breadcrumb';
 import { Logo } from './logo';
-import { NetworkIndicator } from './network-indicator';
+import { NetworkStatus } from './network-indicator';
 
 export function Header() {
   return (
@@ -17,8 +17,8 @@ export function Header() {
           <WalletMenu />
         </div>
         <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
-          <NetworkIndicator />
-          <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase lg:hidden">
+          <NetworkStatus />
+          <span className="text-muted-foreground text-xs font-medium tracking-wide whitespace-nowrap uppercase lg:hidden">
             Testnet only
           </span>
         </div>

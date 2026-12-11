@@ -9,7 +9,9 @@ import type { HistoryEntry } from './types';
 
 /** Presentation only. A later milestone supplies indexed entries for a connected wallet. */
 export type RecentActivity =
-  { status: 'disconnected' } | { status: 'connected'; entries: HistoryEntry[] };
+  | { status: 'disconnected' }
+  | { status: 'unavailable' }
+  | { status: 'connected'; entries: HistoryEntry[] };
 
 function RecentContent({ activity }: { activity: RecentActivity }) {
   if (activity.status === 'disconnected') {
@@ -17,6 +19,15 @@ function RecentContent({ activity }: { activity: RecentActivity }) {
       <ConnectWalletPrompt
         description="Connect your wallet to view your transactions."
         action={<WalletMenu variant="default" />}
+      />
+    );
+  }
+
+  if (activity.status === 'unavailable') {
+    return (
+      <EmptyState
+        title="History unavailable"
+        description="Transaction history for your wallet is not available yet."
       />
     );
   }
