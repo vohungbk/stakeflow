@@ -9,9 +9,9 @@ Define the architecture, then initialize an empty but working project foundation
 | Part | Content | Status |
 |---|---|---|
 | M3.1 | Architecture and Technical Decisions | Approved by the product owner on 2026-12-10 |
-| M3.2 | Monorepo Foundation | Implemented, awaiting review |
-| M3.3 | Frontend Foundation | Implemented, awaiting review |
-| M3.4 | Backend and Database Foundation | Implemented, awaiting review |
+| M3.2 | Monorepo Foundation | Approved by the product owner on 2026-12-11 |
+| M3.3 | Frontend Foundation | Approved by the product owner on 2026-12-11 |
+| M3.4 | Backend and Database Foundation | Approved by the product owner on 2026-12-11 |
 | M3.5 | Smart Contract Workspace | Approved by the product owner on 2026-12-11 |
 | M3.6 | Integration and Foundation Review | Approved by the product owner on 2026-12-11 |
 
@@ -40,7 +40,7 @@ The M3.5 brief moved the minimum contract specification and the staking contract
 - [x] Type check, lint, build and format check pass locally
 - [x] Migration and endpoints checked on PostgreSQL 16.3
 - [ ] Checked on PostgreSQL 18, the pinned version
-- [ ] Product owner review
+- [x] Product owner review
 
 Not part of M3.4: indexing, RPC access, history endpoints, RPC and indexer lag in health, API schemas in `packages/shared`, and tests. Open schema points are in `docs/architecture/database-schema.md`.
 
@@ -57,7 +57,7 @@ The database foundation belongs to M3.4 and the smart contract workspace to M3.5
 - [x] Keyboard review, loading and error states checked
 - [x] Type check, lint, build and manual check at 1440px and 390px
 - [x] Comparison with the Figma file (partial, see M3.3.1)
-- [ ] Product owner review
+- [x] Product owner review
 
 ### M3.2 checklist
 
@@ -70,7 +70,7 @@ The database foundation belongs to M3.4 and the smart contract workspace to M3.5
 - [x] README
 - [x] Install, lint, type check, build and format check pass locally
 - [ ] Verified from a fresh clone
-- [ ] Product owner review
+- [x] Product owner review
 
 ### M3.3.1 Figma design alignment
 
@@ -193,7 +193,6 @@ M4. It covers what remains of the contract work: review of `docs/architecture/sm
 
 Prerequisites:
 
-- Owner review of the parts that still await it (section 2).
 - Migrations and endpoints checked on PostgreSQL 18.
 - Before Sepolia deployment: an approved reward rate, an RPC provider, a funded testnet-only wallet and an Etherscan API key.
 - Before the indexer: the confirmation policy.

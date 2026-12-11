@@ -2,7 +2,7 @@
 
 Non-custodial ERC-20 staking dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no audit.
 
-Current state: M3 technical foundation, in review. The web app, API and contracts build together but are not integrated yet. Implemented and deferred work: [M3 completion summary](docs/roadmap/M3-technical-foundation.md#6-m3-completion-summary).
+Current state: M3 technical foundation, complete. The web app, API and contracts build together but are not integrated yet. Implemented and deferred work: [M3 completion summary](docs/roadmap/M3-technical-foundation.md#6-m3-completion-summary).
 
 ## Requirements
 
