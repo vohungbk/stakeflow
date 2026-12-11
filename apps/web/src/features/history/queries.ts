@@ -2,7 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { ApiRequestError } from '@/lib/api';
-import { fetchTransaction, fetchTransactions, type TransactionListParams } from './api';
+import {
+  fetchIndexerStatus,
+  fetchTransaction,
+  fetchTransactions,
+  type TransactionListParams,
+} from './api';
 
 const STALE_TIME = 30_000;
 
@@ -29,6 +34,16 @@ export function useTransactionDetail(hash: string) {
   return useQuery({
     queryKey: ['transaction', hash],
     queryFn: ({ signal }) => fetchTransaction(hash, signal),
+    staleTime: STALE_TIME,
+    retry,
+  });
+}
+
+/** Read when the page opens or on refresh. There is no polling. */
+export function useIndexerStatus() {
+  return useQuery({
+    queryKey: ['indexer-status'],
+    queryFn: ({ signal }) => fetchIndexerStatus(signal),
     staleTime: STALE_TIME,
     retry,
   });

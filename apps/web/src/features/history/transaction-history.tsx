@@ -1,20 +1,21 @@
 'use client';
 
-import { DEFAULT_PAGE_SIZE, MAX_PAGE, type Pagination } from '@stakeflow/shared';
+import { DEFAULT_PAGE_SIZE, MAX_PAGE, type Pagination, type Transaction } from '@stakeflow/shared';
 import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { SectionCard } from '@/components/section-card';
 import { EmptyState } from '@/components/states/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { usePool } from '@/features/contracts/use-pool';
 import { ConnectWalletPrompt } from '@/features/wallet/connect-wallet-prompt';
 import { shortAddress, useWallet } from '@/features/wallet/use-wallet';
 import { WalletMenu } from '@/features/wallet/wallet-menu';
+import { IndexerNotice } from './indexer-notice';
+import { ListSkeleton } from './list-skeleton';
 import type { Tokens } from './presentation';
-import { useTransactionList } from './queries';
+import { useIndexerStatus, useTransactionList } from './queries';
 import { RequestError } from './request-error';
 import { TransactionDetailDialog } from './transaction-detail-dialog';
 import {
@@ -30,17 +31,6 @@ const CARD = {
   title: 'Your activity',
   description: 'New on-chain events can take a few minutes to appear.',
 };
-
-function ListSkeleton() {
-  return (
-    <div role="status" className="flex flex-col gap-3">
-      <span className="sr-only">Loading transactions</span>
-      {Array.from({ length: 5 }, (_, index) => (
-        <Skeleton key={index} className="h-14" />
-      ))}
-    </div>
-  );
-}
 
 function PaginationBar({
   pagination: { page, total, totalPages, hasNextPage, hasPreviousPage },
@@ -76,7 +66,7 @@ function WalletHistory({ wallet }: { wallet: `0x${string}` }) {
   const [type, setType] = useState<TypeFilter>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Transaction | null>(null);
 
   const { stakingToken, rewardToken, owner } = usePool();
   const tokens: Tokens = { staking: stakingToken, reward: rewardToken };
@@ -89,6 +79,7 @@ function WalletHistory({ wallet }: { wallet: `0x${string}` }) {
     type: type === 'all' ? undefined : type,
     status: status === 'all' ? undefined : status,
   });
+  const indexer = useIndexerStatus();
   const filtered = type !== 'all' || status !== 'all';
 
   function content() {
@@ -182,17 +173,29 @@ function WalletHistory({ wallet }: { wallet: `0x${string}` }) {
                 setPage(1);
               }}
             />
-            <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+            <Button
+              variant="outline"
+              disabled={isFetching}
+              onClick={() => {
+                void refetch();
+                void indexer.refetch();
+              }}
+            >
               <RefreshCw className={isFetching ? 'animate-spin' : undefined} aria-hidden />
               Refresh
             </Button>
           </div>
         </div>
         <TabsContent value={type} className="flex flex-col gap-4 pt-2">
+          <IndexerNotice query={indexer} />
           {content()}
         </TabsContent>
       </Tabs>
-      <TransactionDetailDialog hash={selected} tokens={tokens} onClose={() => setSelected(null)} />
+      <TransactionDetailDialog
+        transaction={selected}
+        tokens={tokens}
+        onClose={() => setSelected(null)}
+      />
     </SectionCard>
   );
 }

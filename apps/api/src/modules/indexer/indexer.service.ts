@@ -100,7 +100,6 @@ export class IndexerService implements OnApplicationBootstrap, OnModuleDestroy {
       lastFinalizedBlock: this.lastFinalizedBlock?.toString() ?? null,
       lagBlocks: lag?.toString() ?? null,
       consecutiveFailures: this.failures,
-      lastError: this.lastError,
       lastSuccessAt: this.lastSuccessAt?.toISOString() ?? null,
     };
   }

@@ -30,13 +30,31 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Details({ transaction, tokens }: { transaction: Transaction; tokens: Tokens }) {
+/**
+ * The detail holds the events of every wallet, so its type and wallet can differ from the list.
+ * The header repeats those of the selected row.
+ */
+function Details({
+  transaction,
+  row,
+  tokens,
+}: {
+  transaction: Transaction;
+  row: Transaction;
+  tokens: Tokens;
+}) {
+  const { type, walletAddress } = transaction.events.some(
+    (event) => event.type === row.type && event.walletAddress === row.walletAddress,
+  )
+    ? row
+    : transaction;
+
   return (
     <>
       <dl className="divide-y border-y text-sm">
         <Field label="Type">
           <span className="inline-flex">
-            <TypeLabel type={transaction.type} />
+            <TypeLabel type={type} />
           </span>
         </Field>
         <Field label="Status">
@@ -47,9 +65,9 @@ function Details({ transaction, tokens }: { transaction: Transaction; tokens: To
         <Field label="Transaction hash">
           <span className="font-mono">{transaction.hash}</span>
         </Field>
-        {transaction.walletAddress ? (
+        {walletAddress ? (
           <Field label="Wallet">
-            <span className="font-mono">{transaction.walletAddress}</span>
+            <span className="font-mono">{walletAddress}</span>
           </Field>
         ) : null}
         <Field label="Contract">
@@ -74,7 +92,7 @@ function Details({ transaction, tokens }: { transaction: Transaction; tokens: To
                 <p className="text-muted-foreground text-xs">
                   {event.eventName} · log {event.logIndex}
                 </p>
-                {event.walletAddress && event.walletAddress !== transaction.walletAddress ? (
+                {event.walletAddress && event.walletAddress !== walletAddress ? (
                   <p className="text-muted-foreground font-mono text-xs break-all">
                     {event.walletAddress}
                   </p>
@@ -88,10 +106,10 @@ function Details({ transaction, tokens }: { transaction: Transaction; tokens: To
   );
 }
 
-function DetailBody({ hash, tokens }: { hash: string; tokens: Tokens }) {
-  const { data, error, isFetching, refetch } = useTransactionDetail(hash);
+function DetailBody({ row, tokens }: { row: Transaction; tokens: Tokens }) {
+  const { data, error, isFetching, refetch } = useTransactionDetail(row.hash);
 
-  if (data) return <Details transaction={data} tokens={tokens} />;
+  if (data) return <Details transaction={data} row={row} tokens={tokens} />;
 
   if (error) {
     const retry = () => void refetch();
@@ -131,26 +149,26 @@ function DetailBody({ hash, tokens }: { hash: string; tokens: Tokens }) {
   );
 }
 
-/** Open while `hash` is set. The explorer link stays available if the details do not load. */
+/** Open while `transaction` is set. The explorer link stays available if the details do not load. */
 export function TransactionDetailDialog({
-  hash,
+  transaction,
   tokens,
   onClose,
 }: {
-  hash: string | null;
+  transaction: Transaction | null;
   tokens: Tokens;
   onClose: () => void;
 }) {
-  const url = hash ? explorerTxUrl(hash) : undefined;
+  const url = transaction ? explorerTxUrl(transaction.hash) : undefined;
 
   return (
-    <Dialog open={hash !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
+    <Dialog open={transaction !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Transaction details</DialogTitle>
           <DialogDescription>Indexed contract events on {NETWORK_NAME}.</DialogDescription>
         </DialogHeader>
-        {hash ? <DetailBody hash={hash} tokens={tokens} /> : null}
+        {transaction ? <DetailBody row={transaction} tokens={tokens} /> : null}
         {url ? (
           <Button variant="outline" asChild>
             <a href={url} target="_blank" rel="noreferrer">

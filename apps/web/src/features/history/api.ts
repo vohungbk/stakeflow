@@ -1,4 +1,5 @@
 import {
+  indexerStatusSchema,
   transactionDetailResponseSchema,
   transactionListResponseSchema,
   type TransactionStatus,
@@ -30,4 +31,8 @@ export async function fetchTransaction(hash: string, signal?: AbortSignal) {
   const path = `/api/v1/transactions/${encodeURIComponent(hash)}`;
   const response = await apiGet(path, transactionDetailResponseSchema, signal);
   return response.data;
+}
+
+export function fetchIndexerStatus(signal?: AbortSignal) {
+  return apiGet('/health/indexer', indexerStatusSchema, signal);
 }

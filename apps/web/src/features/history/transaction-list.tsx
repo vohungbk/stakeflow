@@ -19,17 +19,23 @@ function summary(transaction: Transaction, tokens: Tokens): string {
   return others > 0 ? `${amount} (+${others} more)` : amount;
 }
 
-function DetailsButton({ hash, onSelect }: { hash: string; onSelect: (hash: string) => void }) {
+function DetailsButton({
+  transaction,
+  onSelect,
+}: {
+  transaction: Transaction;
+  onSelect: (transaction: Transaction) => void;
+}) {
   return (
     <Button
       variant="outline"
       size="sm"
       className="h-11 lg:h-8"
       aria-haspopup="dialog"
-      onClick={() => onSelect(hash)}
+      onClick={() => onSelect(transaction)}
     >
       Details
-      <span className="sr-only">of transaction {shortHash(hash)}</span>
+      <span className="sr-only">of transaction {shortHash(transaction.hash)}</span>
     </Button>
   );
 }
@@ -42,7 +48,7 @@ export function TransactionList({
 }: {
   transactions: Transaction[];
   tokens: Tokens;
-  onSelect: (hash: string) => void;
+  onSelect: (transaction: Transaction) => void;
 }) {
   return (
     <div className="@container">
@@ -81,7 +87,7 @@ export function TransactionList({
                   <StatusBadge status={transaction.status} />
                 </TableCell>
                 <TableCell className="text-right">
-                  <DetailsButton hash={transaction.hash} onSelect={onSelect} />
+                  <DetailsButton transaction={transaction} onSelect={onSelect} />
                 </TableCell>
               </TableRow>
             ))}
@@ -103,7 +109,7 @@ export function TransactionList({
               <span className="text-muted-foreground font-mono text-sm">
                 {shortHash(transaction.hash)}
               </span>
-              <DetailsButton hash={transaction.hash} onSelect={onSelect} />
+              <DetailsButton transaction={transaction} onSelect={onSelect} />
             </div>
           </li>
         ))}
