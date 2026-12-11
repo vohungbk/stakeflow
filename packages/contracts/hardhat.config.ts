@@ -11,6 +11,13 @@ export default defineConfig({
       optimizer: { enabled: true, runs: 200 },
     },
   },
+  test: {
+    solidity: {
+      // A fixed seed makes fuzz and invariant runs repeatable.
+      fuzz: { runs: 1000, seed: '0x5ea1' },
+      invariant: { runs: 256, depth: 100, failOnRevert: true },
+    },
+  },
   networks: {
     localhost: {
       type: 'http',

@@ -189,7 +189,7 @@ The Figma URL and the M4 decisions do not block M3.2.
 
 ## 7. Next milestone
 
-M4. It covers what remains of the contract work: review of `docs/architecture/smart-contract-spec.md` and contract tests.
+M4, integration and product implementation: [M4 plan](M4-integration-product-implementation.md).
 
 Prerequisites:
 
