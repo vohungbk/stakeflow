@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PositionList } from '@/features/position/position-list';
-import { TOKEN_SYMBOL, UNAVAILABLE } from '@/lib/constants';
+import { readiness, useWallet, type Readiness } from '@/features/wallet/use-wallet';
+import { NETWORK_NAME, TOKEN_SYMBOL, UNAVAILABLE } from '@/lib/constants';
 import { TransactionSteps } from './transaction-steps';
 
 const MODES = [
@@ -27,7 +28,14 @@ const MODES = [
   },
 ];
 
+const NEXT_STEPS: Record<Readiness, string> = {
+  disconnected: 'Connect a wallet to continue.',
+  'wrong-network': `Switch to ${NETWORK_NAME} to continue.`,
+  ready: 'Staking actions are not available yet.',
+};
+
 export function StakingWorkspace() {
+  const nextStep = NEXT_STEPS[readiness(useWallet())];
   const [mode, setMode] = useState('stake');
 
   return (
@@ -81,7 +89,7 @@ export function StakingWorkspace() {
                     id={`${item.value}-note`}
                     className="bg-info-surface rounded-md border p-4 text-sm"
                   >
-                    {item.note} Connect a wallet to continue.
+                    {item.note} {nextStep}
                   </p>
                   <Button className="h-12 lg:h-12" disabled>
                     {item.label}

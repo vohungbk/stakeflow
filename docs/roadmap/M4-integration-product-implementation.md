@@ -1,6 +1,6 @@
 # M4 - Integration and Product Implementation
 
-> Status: Plan approved by the product owner on 2026-12-11. M4.2 is implemented; the later milestones are not. The decisions in section 5 stay open until confirmed one by one.
+> Status: Plan approved by the product owner on 2026-12-11. M4.2 and M4.4 are implemented; the other milestones are not. The decisions in section 5 stay open until confirmed one by one.
 > M4.1 is this plan. Implementation starts at M4.2.
 
 ## 1. M3 baseline
@@ -98,6 +98,7 @@ Each milestone ends with: root `typecheck`, `lint`, `build` and `format:check` p
 ### M4.4 - Wallet connection and network handling
 
 - **Goal:** Connect an injected wallet and show the correct network state.
+- **Status:** Implemented. Waiting for owner review. Checked with a simulated EIP-1193 provider only, not with a real wallet extension.
 - **Depends on:** M3. **Decisions:** none (D4 for the web RPC key; a public RPC can be used for development).
 - **Scope:** Wagmi, Viem, TanStack Query at the pinned versions, `injected` connector only, providers with server rendering support, web env validation, connect, disconnect, account change, chain change, switch-network request, wrong-network and no-wallet states, header, Settings and Admin prompts.
 - **Files:** `apps/web/src/lib/` (wagmi config, env), `apps/web/src/features/wallet/`, `components/layout/`, `app/layout.tsx`, `apps/web/.env.example` (new), `package.json`.
