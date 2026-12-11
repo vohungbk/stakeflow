@@ -155,7 +155,7 @@ Events: Stake, Unstake, RewardsClaimed, reward funding, pause and unpause. Exact
 
 ### 5.6 Confirmation policy
 
-Deferred. It covers the indexer depth and the UI confirmation count. No value is set by M3.1. It must be decided before indexer implementation.
+Indexer (D7, set in M4.8): 12 confirmations by default, finality from the `finalized` block tag. Details: [indexer README](../../apps/api/src/modules/indexer/README.md#confirmation-policy-d7). The UI confirmation count (D6) is separate.
 
 ## 6. Status synchronization
 

@@ -1,9 +1,13 @@
 import { Controller, Get, Header, ServiceUnavailableException } from '@nestjs/common';
+import { IndexerService } from '../indexer/indexer.service.js';
 import { HealthService } from './health.service.js';
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly health: HealthService) {}
+  constructor(
+    private readonly health: HealthService,
+    private readonly indexer: IndexerService,
+  ) {}
 
   /** The process answers. No dependency is checked. */
   @Get('live')
@@ -26,5 +30,14 @@ export class HealthController {
       code: 'DATABASE_UNAVAILABLE',
       message: 'The database is not reachable.',
     });
+  }
+
+  /** Indexer progress. 503 only when the indexer stopped and needs a person. */
+  @Get('indexer')
+  @Header('Cache-Control', 'no-store')
+  indexerStatus() {
+    const status = this.indexer.status();
+    if (status.state === 'halted') throw new ServiceUnavailableException(status);
+    return status;
   }
 }

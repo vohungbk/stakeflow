@@ -77,7 +77,7 @@ To run one app: `pnpm --filter @stakeflow/web dev` or `pnpm --filter @stakeflow/
 | App | URL                   | What it does now                                                     |
 | --- | --------------------- | -------------------------------------------------------------------- |
 | web | http://localhost:3000 | Wallet connection. Pages show placeholders. No contract or API calls |
-| api | http://localhost:3001 | Health endpoints only                                                |
+| api | http://localhost:3001 | Health endpoints and the event indexer (off by default)              |
 
 If port 3000 is busy, Next.js picks another port and prints it. The API does not: set `PORT` in `apps/api/.env`, and set `CORS_ORIGIN` to the web URL.
 
@@ -90,6 +90,9 @@ The API reads `apps/api/.env`. The web app reads `apps/web/.env.local`, which is
 | `DATABASE_URL`                | api | None. The API needs it               | Yes    |
 | `PORT`                        | api | `3001`                               | No     |
 | `CORS_ORIGIN`                 | api | `http://localhost:3000`              | No     |
+| `INDEXER_ENABLED`             | api | `false`                              | No     |
+| `SEPOLIA_RPC_URL`             | api | None. Needed when the indexer is on  | Yes    |
+| `INDEXER_*` (other)           | api | See `apps/api/.env.example`          | No     |
 | `NEXT_PUBLIC_SEPOLIA_RPC_URL` | web | Public RPC of Viem's `sepolia` chain | No     |
 
 `NEXT_PUBLIC_SEPOLIA_RPC_URL` is visible in the browser and fixed at build time. Security risk: a key inside this URL can be copied. Use a separate key, restricted by origin, and never a server key. The public RPC is for development only.
@@ -115,10 +118,11 @@ Manual check, with a browser wallet such as MetaMask:
 
 ## Health endpoints
 
-| Endpoint            | Meaning                    | Response                                                                          |
-| ------------------- | -------------------------- | --------------------------------------------------------------------------------- |
-| `GET /health/live`  | The API process is running | 200 `{"status":"ok"}`                                                             |
-| `GET /health/ready` | The API reaches PostgreSQL | 200 `{"status":"ok","database":"up"}`, or 503 with `code: "DATABASE_UNAVAILABLE"` |
+| Endpoint              | Meaning                    | Response                                                                          |
+| --------------------- | -------------------------- | --------------------------------------------------------------------------------- |
+| `GET /health/live`    | The API process is running | 200 `{"status":"ok"}`                                                             |
+| `GET /health/ready`   | The API reaches PostgreSQL | 200 `{"status":"ok","database":"up"}`, or 503 with `code: "DATABASE_UNAVAILABLE"` |
+| `GET /health/indexer` | Indexer progress           | 200 with state and block numbers, or 503 when halted                              |
 
 Readiness checks the connection only, not that migrations are applied.
 
@@ -146,14 +150,14 @@ Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
 
 ## API layout
 
-| Module in `apps/api/src/modules` | Content                                  |
-| -------------------------------- | ---------------------------------------- |
-| `config/`                        | Environment validation                   |
-| `database/`                      | Prisma service                           |
-| `health/`                        | Liveness and readiness                   |
-| `chain/`                         | Boundary only. Later the RPC client      |
-| `indexer/`                       | Boundary only. See its `README.md`       |
-| `transactions/`                  | Boundary only. Later the history queries |
+| Module in `apps/api/src/modules` | Content                                    |
+| -------------------------------- | ------------------------------------------ |
+| `config/`                        | Environment validation                     |
+| `database/`                      | Prisma service                             |
+| `health/`                        | Liveness, readiness and indexer status     |
+| `chain/`                         | The only RPC client (Viem)                 |
+| `indexer/`                       | Sepolia event indexer. See its `README.md` |
+| `transactions/`                  | Boundary only. Later the history queries   |
 
 ## Web app layout
 

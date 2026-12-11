@@ -19,12 +19,16 @@ Choices made in M3.4:
 - `last_finalized_block` is empty until a block is known to be finalized.
 - Two indexes beside the unique key: history by account, and removal by block after a reorganization.
 
+Choices made in M4.8:
+
+- Added to `indexed_events`: `transaction_index`, `data` (decoded arguments), `processing_status` and `created_at`. A stored row is always `PROCESSED`. Finality is the `finalized` column.
+- Added to `indexer_checkpoints`: `last_finalized_block_hash`.
+- Addresses are stored in lower case.
+- Confirmation depth and rollback limit: see the [indexer README](../../apps/api/src/modules/indexer/README.md#confirmation-policy-d7).
+
 ## Open points
 
 | Point                                                                  | Decide before            |
 | ---------------------------------------------------------------------- | ------------------------ |
-| Whether the contract events need other columns (`smart-contract-spec.md`, section 6) | Indexer implementation |
-| Stored address form (lower case or EIP-55 checksum). Only one is used  | Indexer implementation   |
-| Confirmation depth and reorganization limits                           | Indexer implementation   |
 | History filters, pagination and how admin events combine with accounts | API specification        |
 | Index for the event type filter                                        | API specification        |
