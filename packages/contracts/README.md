@@ -2,7 +2,7 @@
 
 Solidity contracts for StakeFlow. Local Hardhat network and Ethereum Sepolia only. Test tokens only, no real funds, no mainnet. Not audited.
 
-Specification: `docs/architecture/smart-contract-spec.md`.
+Specification: [smart-contract-spec.md](../../docs/architecture/smart-contract-spec.md).
 
 ## Layout
 
@@ -31,6 +31,14 @@ Prefix each with `pnpm --filter @stakeflow/contracts`.
 | `verify:sepolia`    | Verify the source on Etherscan           |
 
 The first compile downloads the Solidity compiler.
+
+## ABI export
+
+`build` compiles, writes `src/generated/abis.ts` and builds `dist/`. There is no manual step. The generated files are not committed.
+
+The package exports `stakeFlowStakingAbi` and `mockErc20Abi`, and the files in `deployments/` as `@stakeflow/contracts/deployments/<chainId>.json`.
+
+No app depends on this package yet. To use it, add `"@stakeflow/contracts": "workspace:*"` to the app's `dependencies` and run `pnpm install`. Turborepo then builds the contracts before the app. Run the app through the root commands, for example `pnpm build --filter=@stakeflow/web`.
 
 ## Local deployment
 

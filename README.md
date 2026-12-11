@@ -2,7 +2,7 @@
 
 Non-custodial ERC-20 staking dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no audit.
 
-Current state: M3.5 smart contract workspace. The web app and API do not use the contracts yet.
+Current state: M3 technical foundation, in review. The web app, API and contracts build together but are not integrated yet. Implemented and deferred work: [M3 completion summary](docs/roadmap/M3-technical-foundation.md#6-m3-completion-summary).
 
 ## Requirements
 
@@ -22,7 +22,7 @@ pnpm install
 
 `pnpm -v` must print `11.29.0` inside the repository. If it prints another version, a global pnpm comes first in your `PATH`. Use `corepack pnpm` instead, or remove the global one.
 
-No RPC key is needed at this stage. The API needs a PostgreSQL connection string.
+Local development needs only a PostgreSQL connection string for the API. No RPC URL, wallet key or API key is needed. Those are for Sepolia only, see [packages/contracts/README.md](packages/contracts/README.md#environment-variables).
 
 ## Database
 
@@ -51,7 +51,7 @@ pnpm --filter @stakeflow/api db:migrate:deploy
 | `db:migrate:deploy`                             | Apply the committed migrations                       |
 | `db:status`                                     | Show migrations that are not applied                 |
 
-`pnpm dev`, `pnpm build` and `pnpm typecheck` generate the client first. If you run an API script with `--filter`, run `db:generate` before it.
+The `dev`, `build` and `typecheck` scripts generate the client first.
 
 Prisma stays on version 7. Do not follow its notice to install `prisma@latest`, which is a version 8 prerelease.
 
@@ -70,9 +70,9 @@ Run from the repository root.
 | `pnpm format`       | Format files with Prettier      |
 | `pnpm format:check` | Check formatting                |
 
-Contract commands, local deployment and Sepolia deployment: `packages/contracts/README.md`. The first compile downloads the Solidity compiler.
+Contract commands, ABI export, local deployment and Sepolia deployment: [packages/contracts/README.md](packages/contracts/README.md). The first compile downloads the Solidity compiler.
 
-To run one app: `pnpm --filter @stakeflow/web dev` or `pnpm --filter @stakeflow/api dev`.
+To run one app: `pnpm --filter @stakeflow/web dev` or `pnpm --filter @stakeflow/api dev`. To build one package, replace `dev` with `build`. The contracts package name is `@stakeflow/contracts`.
 
 | App | URL                   | What it does now                                                      |
 | --- | --------------------- | --------------------------------------------------------------------- |

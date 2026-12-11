@@ -13,7 +13,7 @@ Define the architecture, then initialize an empty but working project foundation
 | M3.3 | Frontend Foundation | Implemented, awaiting review |
 | M3.4 | Backend and Database Foundation | Implemented, awaiting review |
 | M3.5 | Smart Contract Workspace | Approved by the product owner on 2026-12-11 |
-| M3.6 | Integration and Foundation Review | Not started |
+| M3.6 | Integration and Foundation Review | Approved by the product owner on 2026-12-11 |
 
 The M3.2 brief moved the app skeletons, environment example and README into M3.2. Shared packages are created only when an implementation needs them. CI is not assigned to a part yet.
 
@@ -159,6 +159,41 @@ See `docs/architecture/technology-stack.md`. Summary: Node 24, TypeScript 6.0.3,
 
 The Figma URL and the M4 decisions do not block M3.2.
 
-## 6. Next milestone
+## 6. M3 completion summary
 
-M3.6 - Integration and Foundation Review, after the owner reviews M3.5. M4 covers what remains of the contract work: review of `docs/architecture/smart-contract-spec.md` and contract tests.
+### 6.1 M3.6 checklist
+
+- [x] Frozen-lockfile install, type check, lint, build and format check pass on a fresh clone
+- [x] Web, API and contracts build alone and through the root workflow
+- [x] API `dev`, `build` and `typecheck` scripts generate the Prisma client, so they work alone on a fresh clone
+- [x] Exported ABIs match the compiled artifacts
+- [x] Web and API can import the contracts package, checked in a temporary copy. No dependency was added
+- [x] Setup documentation reviewed
+- [x] Product owner review
+
+### 6.2 Implemented
+
+- Next.js frontend foundation and UI, with placeholder content.
+- NestJS backend foundation with health endpoints.
+- PostgreSQL and Prisma schema foundation.
+- Smart contract workspace and local deployment.
+- Contract ABI export.
+
+### 6.3 Deferred, not yet integrated
+
+- Frontend wallet connection and contract reads and writes.
+- Frontend to API transaction history integration.
+- Sepolia event indexer.
+- Contract unit, fuzz and invariant tests required by ADR 0003.
+- Sepolia deployment and source verification.
+
+## 7. Next milestone
+
+M4. It covers what remains of the contract work: review of `docs/architecture/smart-contract-spec.md` and contract tests.
+
+Prerequisites:
+
+- Owner review of the parts that still await it (section 2).
+- Migrations and endpoints checked on PostgreSQL 18.
+- Before Sepolia deployment: an approved reward rate, an RPC provider, a funded testnet-only wallet and an Etherscan API key.
+- Before the indexer: the confirmation policy.
