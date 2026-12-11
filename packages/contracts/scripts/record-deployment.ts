@@ -1,4 +1,4 @@
-// Copies the public addresses and the deployment block from the Ignition records
+// Copies the public addresses, deployment blocks and transaction hashes from the Ignition records
 // to deployments/<chainId>.json.
 import { readFile, writeFile } from 'node:fs/promises';
 import { network } from 'hardhat';
@@ -21,6 +21,7 @@ const journal = (await readFile(new URL('journal.jsonl', records), 'utf8'))
       JSON.parse(line) as {
         type?: string;
         futureId?: string;
+        hash?: string;
         receipt?: { blockNumber: number };
       },
   );
@@ -30,10 +31,14 @@ function record(futureId: string) {
   const confirmed = journal.find(
     (entry) => entry.type === 'TRANSACTION_CONFIRM' && entry.futureId === futureId,
   );
-  if (!address || !confirmed?.receipt) {
+  if (!address || !confirmed?.receipt || !confirmed.hash) {
     throw new Error(`No confirmed deployment for ${futureId}`);
   }
-  return { address, deploymentBlock: confirmed.receipt.blockNumber };
+  return {
+    address,
+    deploymentBlock: confirmed.receipt.blockNumber,
+    transactionHash: confirmed.hash,
+  };
 }
 
 const deployment = {
@@ -50,3 +55,6 @@ await writeFile(
   `${JSON.stringify(deployment, null, 2)}\n`,
 );
 console.log(`Wrote deployments/${chainId}.json`);
+for (const [name, contract] of Object.entries(deployment.contracts)) {
+  console.log(`${name}: ${contract.address} (tx ${contract.transactionHash})`);
+}

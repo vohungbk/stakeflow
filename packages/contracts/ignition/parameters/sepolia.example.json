@@ -1,0 +1,9 @@
+{
+  "StakeFlowModule": {
+    "rewardRate": "<D1: reward token wei per second, with n suffix>",
+    "owner": "<D2: owner address, same as the deployer>"
+  },
+  "StakeFlowFunding": {
+    "rewardBudget": "<D5: reward token wei, with n suffix>"
+  }
+}

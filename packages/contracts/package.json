@@ -22,9 +22,13 @@
     "test:fuzz": "hardhat test solidity test/StakeFlowStaking.fuzz.t.sol",
     "test:invariant": "hardhat test solidity test/StakeFlowStaking.invariant.t.sol",
     "node:local": "hardhat node",
-    "deploy:local": "hardhat ignition deploy ignition/modules/StakeFlow.ts --network localhost --reset && hardhat run scripts/record-deployment.ts --network localhost",
-    "deploy:sepolia": "hardhat ignition deploy ignition/modules/StakeFlow.ts --network sepolia && hardhat run scripts/record-deployment.ts --network sepolia",
-    "verify:sepolia": "hardhat ignition verify chain-11155111"
+    "deploy:local": "hardhat ignition deploy ignition/modules/StakeFlow.ts --network localhost --reset --parameters ignition/parameters/local.json && hardhat run scripts/record-deployment.ts --network localhost",
+    "preflight:local": "hardhat run scripts/preflight.ts --network localhost",
+    "preflight:sepolia": "hardhat run scripts/preflight.ts --network sepolia",
+    "deploy:sepolia": "hardhat run scripts/preflight.ts --network sepolia && hardhat ignition deploy ignition/modules/StakeFlow.ts --network sepolia --parameters ignition/parameters/sepolia.json && hardhat run scripts/record-deployment.ts --network sepolia",
+    "verify:sepolia": "hardhat ignition verify chain-11155111",
+    "fund:local": "hardhat build && node scripts/export-abis.ts && hardhat run scripts/fund-rewards.ts --network localhost",
+    "fund:sepolia": "hardhat build && node scripts/export-abis.ts && hardhat run scripts/fund-rewards.ts --network sepolia"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ignition": "3.1.11",

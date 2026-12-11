@@ -11,7 +11,7 @@ Specification: [smart-contract-spec.md](../../docs/architecture/smart-contract-s
 | `contracts/`           | `StakeFlowStaking`, `mocks/MockERC20`            |
 | `test/`                | Solidity tests. `test/helpers/` is shared code   |
 | `ignition/modules/`    | Deployment module                                |
-| `scripts/`             | ABI export, deployment record                    |
+| `scripts/`             | ABI export, record, preflight, funding           |
 | `deployments/`         | Public addresses and deployment blocks per chain |
 | `src/`                 | Package entry point. `src/generated/` is built   |
 | `artifacts/`, `cache/` | Hardhat output, not committed                    |
@@ -28,8 +28,12 @@ Prefix each with `pnpm --filter @stakeflow/contracts`.
 | `clean:build`       | Remove artifacts, cache and build output |
 | `node:local`        | Start a local chain on `127.0.0.1:8545`  |
 | `deploy:local`      | Deploy to the running local chain        |
-| `deploy:sepolia`    | Deploy to Sepolia                        |
+| `preflight:local`   | Read-only checks on the local chain      |
+| `fund:local`        | Fund local rewards. Dry run by default   |
+| `preflight:sepolia` | Read-only checks on Sepolia              |
+| `deploy:sepolia`    | Preflight, then deploy. Needs approval   |
 | `verify:sepolia`    | Verify the source on Etherscan           |
+| `fund:sepolia`      | Fund Sepolia rewards. Dry run by default |
 
 The first compile downloads the Solidity compiler.
 
@@ -77,22 +81,53 @@ In a second terminal:
 pnpm --filter @stakeflow/contracts deploy:local
 ```
 
-This deploys two mock tokens and the staking contract, owned by the first local account, and writes `deployments/31337.json`. Each run starts a fresh local deployment record. Both local files are ignored by git.
+This deploys two mock tokens and the staking contract, owned by the first local account, with the demo reward rate from `ignition/parameters/local.json` (0.01 token per second). It writes `deployments/31337.json`. Each run starts a fresh local deployment record. Both local record files are ignored by git.
 
-The pool starts with no reward budget. As owner: `mint` reward tokens, `approve` the staking contract, then call `fundRewards`.
+The pool starts with no reward budget. To rehearse the Sepolia steps on the local chain:
+
+```bash
+pnpm --filter @stakeflow/contracts preflight:local
+```
+
+```bash
+CONFIRM_FUNDING=31337 pnpm --filter @stakeflow/contracts fund:local
+```
 
 ## Sepolia deployment
 
-Not performed yet.
+Not performed yet. Preparation only.
 
-Needed:
+**Approval gate:** every step that sends a transaction needs explicit approval from the project owner, each time. Available credentials are not an approval.
 
-- A Sepolia RPC URL from any provider. The project has not chosen one.
-- A new wallet used only for testnet, with Sepolia ETH for gas.
-- An Etherscan API key for verification.
-- An approved reward rate. It cannot change later.
+| Step      | Sends transactions       | Approval |
+| --------- | ------------------------ | -------- |
+| Configure | No                       | D1 to D5 |
+| Preflight | No                       | No       |
+| Deploy    | Yes, 3 contracts         | Required |
+| Verify    | No, publishes the source | Required |
+| Fund      | Yes, mint, approve, fund | Required |
 
-1. Store the secrets in the encrypted Hardhat keystore:
+### Decisions needed
+
+| ID  | Decision        | Where it goes                                  |
+| --- | --------------- | ---------------------------------------------- |
+| D1  | Reward rate     | `StakeFlowModule.rewardRate` in `sepolia.json` |
+| D2  | Deployer, owner | Keystore key, `StakeFlowModule.owner`          |
+| D3  | Etherscan key   | `ETHERSCAN_API_KEY`                            |
+| D4  | RPC provider    | `SEPOLIA_RPC_URL`                              |
+| D5  | Reward budget   | `StakeFlowFunding.rewardBudget`                |
+
+Units: both tokens have 18 decimals, and amounts in the parameters file are wei with an `n` suffix.
+
+- `rewardRate` is the constructor argument `rewardRate_`: reward wei per second for the whole pool, from 1 to `type(uint128).max`. It cannot change after deployment.
+- `rewardBudget` is the argument of `fundRewards`. It lasts `rewardBudget / rewardRate` seconds of staked time. Nothing is released while nobody stakes.
+- `mint` creates at most 1,000 tokens per call, so the funding script sends one `mint` transaction per 1,000 tokens.
+
+### 1. Configure
+
+Use a new wallet for testnet only. The owner must be the deployer, because the funding script signs with the deployer key.
+
+Store the secrets in the encrypted Hardhat keystore. An exported environment variable overrides the keystore.
 
 ```bash
 pnpm --filter @stakeflow/contracts exec hardhat keystore set SEPOLIA_RPC_URL
@@ -106,44 +141,60 @@ pnpm --filter @stakeflow/contracts exec hardhat keystore set SEPOLIA_DEPLOYER_PR
 pnpm --filter @stakeflow/contracts exec hardhat keystore set ETHERSCAN_API_KEY
 ```
 
-2. Deploy and verify:
+Copy `ignition/parameters/sepolia.example.json` to `ignition/parameters/sepolia.json` and fill in the approved values. The file holds public values only.
+
+### 2. Preflight
+
+```bash
+pnpm --filter @stakeflow/contracts preflight:sepolia
+```
+
+It compiles, then stops on: a missing or malformed secret, a chain ID other than 11155111, invalid parameters, an owner other than the deployer, a low balance, or `HARDHAT_IGNITION_CONFIRM_DEPLOYMENT` being set. It prints the deployer address, never a secret. The ETH estimate covers deployment and funding, with a factor of 2.
+
+It does not check that D1 to D5 are approved, or that the wallet holds no real funds. Check these by hand.
+
+### 3. Deploy (approval required)
 
 ```bash
 pnpm --filter @stakeflow/contracts deploy:sepolia
 ```
 
+Order: `MockERC20` staking token (`sfSTK`), `MockERC20` reward token (`sfRWD`), then `StakeFlowStaking(stakingToken, rewardToken, rewardRate, owner)`. The two tokens do not depend on each other.
+
+Ignition asks for confirmation before it sends. Then the addresses and transaction hashes are printed and saved to `deployments/11155111.json`. The full record is in `ignition/deployments/chain-11155111/`. Commit both.
+
+Ignition resumes an existing Sepolia deployment. A second run does not create new contracts. If the run stops, run the same command again. Do not use `--reset`.
+
+### 4. Verify (approval required)
+
 ```bash
 pnpm --filter @stakeflow/contracts verify:sepolia
 ```
 
-3. Commit `deployments/11155111.json` and `ignition/deployments/chain-11155111/`.
+Etherscan only.
 
-Ignition resumes an existing Sepolia deployment. A second run does not create new contracts.
+### 5. Fund (approval required)
 
-### Other reward rate or owner
-
-Create a parameters file, for example `ignition/parameters.json`:
-
-```json
-{ "StakeFlowModule": { "rewardRate": "10000000000000000n", "owner": "0x..." } }
-```
-
-`rewardRate` is in wei of the reward token per second. Then run:
+Dry run, which prints the plan:
 
 ```bash
-pnpm --filter @stakeflow/contracts exec hardhat ignition deploy ignition/modules/StakeFlow.ts --network sepolia --parameters ignition/parameters.json
+pnpm --filter @stakeflow/contracts fund:sepolia
 ```
 
+Send:
+
 ```bash
-pnpm --filter @stakeflow/contracts exec hardhat run scripts/record-deployment.ts --network sepolia
+CONFIRM_FUNDING=11155111 pnpm --filter @stakeflow/contracts fund:sepolia
 ```
+
+The script checks the owner, reward token and rate on chain, then mints the missing amount, approves exactly the budget and calls `fundRewards`. It does the initial funding only: it stops if the pool already has a budget. If it stops before `fundRewards`, run it again.
 
 ## Environment variables
 
-| Name                           | Needed for         | Secret |
-| ------------------------------ | ------------------ | ------ |
-| `SEPOLIA_RPC_URL`              | Sepolia commands   | Yes    |
-| `SEPOLIA_DEPLOYER_PRIVATE_KEY` | Sepolia deployment | Yes    |
-| `ETHERSCAN_API_KEY`            | `verify:sepolia`   | Yes    |
+| Name                           | Needed for        | Secret |
+| ------------------------------ | ----------------- | ------ |
+| `SEPOLIA_RPC_URL`              | Sepolia commands  | Yes    |
+| `SEPOLIA_DEPLOYER_PRIVATE_KEY` | Sepolia commands  | Yes    |
+| `ETHERSCAN_API_KEY`            | Preflight, verify | Yes    |
 
 Hardhat reads an environment variable first, then the keystore. It does not load `.env` files. Local commands need none of these.

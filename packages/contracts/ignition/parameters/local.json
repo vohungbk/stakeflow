@@ -1,0 +1,4 @@
+{
+  "StakeFlowModule": { "rewardRate": "10000000000000000n" },
+  "StakeFlowFunding": { "rewardBudget": "1000000000000000000000n" }
+}

@@ -1,6 +1,6 @@
 # M4 - Integration and Product Implementation
 
-> Status: Plan approved by the product owner on 2026-12-11. M4.2 and M4.4 are implemented; the other milestones are not. The decisions in section 5 stay open until confirmed one by one.
+> Status: Plan approved by the product owner on 2026-12-11. M4.2 and M4.4 are implemented. M4.3 is prepared only: nothing is deployed on Sepolia. The other milestones are not implemented. The decisions in section 5 stay open until confirmed one by one.
 > M4.1 is this plan. Implementation starts at M4.2.
 
 ## 1. M3 baseline
@@ -84,9 +84,10 @@ Each milestone ends with: root `typecheck`, `lint`, `build` and `format:check` p
 ### M4.3 - Sepolia deployment and verification
 
 - **Goal:** Public, verified, funded contracts.
+- **Status:** Preparation done (preflight, parameters, funding script). Not deployed, not verified, not funded. Waiting for D1 to D5, then explicit owner approval before each transaction step.
 - **Depends on:** M4.2. **Decisions:** D1 to D5.
-- **Scope:** Hardhat keystore secrets, `deploy:sepolia`, `verify:sepolia`, mint and fund the reward budget, commit the deployment records.
-- **Files:** `packages/contracts/deployments/11155111.json`, `ignition/deployments/chain-11155111/`, parameters file if the rate or owner differs from the default, contracts README.
+- **Scope:** Hardhat keystore secrets, `preflight:sepolia`, `deploy:sepolia`, `verify:sepolia`, `fund:sepolia`, commit the deployment records. Procedure: [contracts README](../../packages/contracts/README.md#sepolia-deployment).
+- **Files:** `packages/contracts/deployments/11155111.json`, `ignition/deployments/chain-11155111/`, `ignition/parameters/sepolia.json`, contracts README.
 - **Acceptance:**
   - Given the approved rate and owner, when the deployment completes, then `rewardRate()` and `owner()` on chain match them.
   - Given the deployed contracts, when opened in Etherscan, then the source is verified.

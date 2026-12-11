@@ -26,7 +26,7 @@
 
 | Topic | Current state | Decide before |
 |---|---|---|
-| Reward rate value on Sepolia | Default 0.01 reward token per second for the whole pool. A demo value, not approved. It cannot change after deployment | Sepolia deployment |
+| Reward rate value on Sepolia | Not approved. No default for Sepolia. The local demo uses 0.01 reward token per second for the whole pool. It cannot change after deployment | Sepolia deployment |
 | APR display (PD-12) | The contract exposes `rewardRate` and `totalStaked`. No APR is computed | Web integration |
 | Confirmation depth and UI confirmation count | Not set | Indexer implementation |
 | Contract tests | Excluded from M3.5. ADR 0003 expects unit, fuzz and invariant tests | M4 |

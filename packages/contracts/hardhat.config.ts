@@ -33,7 +33,10 @@ export default defineConfig({
       accounts: [configVariable('SEPOLIA_DEPLOYER_PRIVATE_KEY')],
     },
   },
+  // Etherscan only. Blockscout and Sourcify are enabled by default in Hardhat.
   verify: {
     etherscan: { apiKey: configVariable('ETHERSCAN_API_KEY') },
+    blockscout: { enabled: false },
+    sourcify: { enabled: false },
   },
 });
