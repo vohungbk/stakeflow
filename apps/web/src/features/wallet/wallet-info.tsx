@@ -21,7 +21,9 @@ function networkDescription(wallet: Wallet): string {
     return `${supported} Network status is unknown until a wallet is connected.`;
   }
   if (wallet.network === 'sepolia') return `${supported} Your wallet is on this network.`;
-  if (wallet.network === 'unsupported') return `${supported} Your wallet is on another network.`;
+  if (wallet.network === 'unsupported') {
+    return `${supported} Your wallet is on another network, chain ID ${wallet.chainId}.`;
+  }
   return `${supported} Your wallet did not report its network.`;
 }
 

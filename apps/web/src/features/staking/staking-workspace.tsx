@@ -6,23 +6,27 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { amountRead, symbolOr } from '@/features/contracts/format-read';
+import { readText } from '@/features/contracts/read';
+import { usePool } from '@/features/contracts/use-pool';
+import { useWalletPosition } from '@/features/contracts/use-wallet-position';
 import { PositionList } from '@/features/position/position-list';
 import { readiness, useWallet, type Readiness } from '@/features/wallet/use-wallet';
-import { NETWORK_NAME, TOKEN_SYMBOL, UNAVAILABLE } from '@/lib/constants';
+import { NETWORK_NAME } from '@/lib/constants';
 import { TransactionSteps } from './transaction-steps';
 
 const MODES = [
   {
     value: 'stake',
     label: 'Stake',
-    description: `Add ${TOKEN_SYMBOL} to the staking pool.`,
+    description: (symbol: string) => `Add ${symbol} to the staking pool.`,
     available: 'Available in wallet',
     note: 'Staking can need two wallet transactions: first approve, then stake.',
   },
   {
     value: 'unstake',
     label: 'Unstake',
-    description: `Withdraw ${TOKEN_SYMBOL} from the staking pool.`,
+    description: (symbol: string) => `Withdraw ${symbol} from the staking pool.`,
     available: 'Available to unstake',
     note: 'You can unstake up to your staked balance.',
   },
@@ -37,6 +41,10 @@ const NEXT_STEPS: Record<Readiness, string> = {
 export function StakingWorkspace() {
   const nextStep = NEXT_STEPS[readiness(useWallet())];
   const [mode, setMode] = useState('stake');
+  const { stakingToken, paused } = usePool();
+  const { walletBalance, stakedBalance } = useWalletPosition();
+  const symbol = symbolOr(stakingToken, '');
+  const isPaused = paused.status === 'ready' && paused.value;
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
@@ -62,7 +70,9 @@ export function StakingWorkspace() {
               </TabsList>
               {MODES.map((item) => (
                 <TabsContent key={item.value} value={item.value} className="flex flex-col gap-3">
-                  <p className="text-muted-foreground text-sm">{item.description}</p>
+                  <p className="text-muted-foreground text-sm">
+                    {item.description(symbol || 'tokens')}
+                  </p>
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor={`${item.value}-amount`}>Amount to {item.value}</Label>
                     <Button variant="outline" size="sm" disabled>
@@ -79,17 +89,26 @@ export function StakingWorkspace() {
                       disabled
                     />
                     <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold">
-                      {TOKEN_SYMBOL}
+                      {symbol}
                     </span>
                   </div>
                   <p id={`${item.value}-available`} className="text-muted-foreground text-xs">
-                    {item.available}: {UNAVAILABLE}
+                    {item.available}:{' '}
+                    {readText(
+                      amountRead(
+                        item.value === 'stake' ? walletBalance : stakedBalance,
+                        stakingToken,
+                      ),
+                    )}
                   </p>
                   <p
                     id={`${item.value}-note`}
                     className="bg-info-surface rounded-md border p-4 text-sm"
                   >
-                    {item.note} {nextStep}
+                    {item.note}{' '}
+                    {item.value === 'stake' && isPaused
+                      ? 'The pool is paused, so new stakes are blocked.'
+                      : nextStep}
                   </p>
                   <Button className="h-12 lg:h-12" disabled>
                     {item.label}

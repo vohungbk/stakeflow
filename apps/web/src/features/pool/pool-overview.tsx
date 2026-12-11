@@ -1,16 +1,12 @@
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { POOL_NAME, TOKEN_NAME, TOKEN_SYMBOL, UNAVAILABLE } from '@/lib/constants';
+'use client';
 
-// FR-03 values. The M2 pool card does not show them. Total staked and status are above.
-// Addresses, funding and rate stay unavailable until the contracts exist.
-const DETAILS = [
-  { label: 'Staking token', value: `${TOKEN_NAME} (${TOKEN_SYMBOL})` },
-  { label: 'Staking token address', value: UNAVAILABLE },
-  { label: 'Reward token', value: UNAVAILABLE },
-  { label: 'Reward funding', value: UNAVAILABLE },
-  { label: 'Reward rate', value: UNAVAILABLE },
-];
+import { Card, CardContent } from '@/components/ui/card';
+import { amountRead, rateRead, tokenTitle } from '@/features/contracts/format-read';
+import { PoolStatusBadge } from '@/features/contracts/pool-status-badge';
+import { readText } from '@/features/contracts/read';
+import { ReadsNotice } from '@/features/contracts/reads-notice';
+import { usePool } from '@/features/contracts/use-pool';
+import { POOL_NAME } from '@/lib/constants';
 
 function PoolGraphic() {
   return (
@@ -32,6 +28,21 @@ function PoolGraphic() {
 }
 
 export function PoolOverview() {
+  const pool = usePool();
+  const details = [
+    { label: 'Staking token', value: readText(tokenTitle(pool.stakingToken)) },
+    { label: 'Staking token address', value: readText(pool.stakingTokenAddress) },
+    { label: 'Reward token', value: readText(tokenTitle(pool.rewardToken)) },
+    {
+      label: 'Available rewards',
+      value: readText(amountRead(pool.availableRewards, pool.rewardToken)),
+    },
+    {
+      label: 'Reward rate (whole pool)',
+      value: readText(rateRead(pool.rewardRate, pool.rewardToken)),
+    },
+  ];
+
   return (
     <section aria-labelledby="pool-heading">
       <Card>
@@ -45,7 +56,7 @@ export function PoolOverview() {
                 {POOL_NAME}
               </h2>
               <div className="flex flex-wrap items-center gap-3">
-                <Badge variant="neutral">Status unavailable</Badge>
+                <PoolStatusBadge paused={pool.paused} />
                 <span className="text-muted-foreground text-sm">ERC-20 staking</span>
               </div>
             </div>
@@ -54,18 +65,21 @@ export function PoolOverview() {
               <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                 Total staked in pool
               </p>
-              <p className="text-3xl font-bold tabular-nums lg:text-4xl">{UNAVAILABLE}</p>
+              <p className="text-3xl font-bold tabular-nums lg:text-4xl">
+                {readText(amountRead(pool.totalStaked, pool.stakingToken))}
+              </p>
               <p className="text-muted-foreground text-sm">Across all pool participants</p>
             </div>
           </div>
           <dl className="grid gap-4 border-t pt-4 sm:grid-cols-3">
-            {DETAILS.map((detail) => (
+            {details.map((detail) => (
               <div key={detail.label} className="flex flex-col gap-1">
                 <dt className="text-muted-foreground text-xs">{detail.label}</dt>
                 <dd className="text-sm font-semibold break-all">{detail.value}</dd>
               </div>
             ))}
           </dl>
+          <ReadsNotice failed={pool.failed} isFetching={pool.isFetching} />
         </CardContent>
       </Card>
     </section>

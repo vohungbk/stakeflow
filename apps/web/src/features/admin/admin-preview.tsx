@@ -1,17 +1,22 @@
+'use client';
+
 import { SectionCard } from '@/components/section-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { TOKEN_SYMBOL } from '@/lib/constants';
+import { symbolOr } from '@/features/contracts/format-read';
+import { usePool } from '@/features/contracts/use-pool';
 
 /** Disabled layout of the admin controls. Render it only for an authorized admin. It has no handlers. */
 export function AdminPreview() {
+  const symbol = symbolOr(usePool().rewardToken, '');
+
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
       <SectionCard
         id="funding-heading"
         title="Fund rewards"
-        description={`Deposit ${TOKEN_SYMBOL} into the pool's reward balance.`}
+        description={`Deposit ${symbol || 'reward tokens'} into the pool's reward balance.`}
       >
         <Label htmlFor="reward-amount">Reward amount</Label>
         <div className="relative">
@@ -24,11 +29,11 @@ export function AdminPreview() {
             disabled
           />
           <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold">
-            {TOKEN_SYMBOL}
+            {symbol}
           </span>
         </div>
         <p id="reward-hint" className="text-muted-foreground text-xs">
-          Enter the amount of {TOKEN_SYMBOL} to fund.
+          Enter the amount of {symbol || 'reward tokens'} to fund.
         </p>
         <Button className="h-12 lg:h-12" disabled>
           Review funding

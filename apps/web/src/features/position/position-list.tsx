@@ -1,19 +1,32 @@
-import { SectionCard } from '@/components/section-card';
-import { UNAVAILABLE } from '@/lib/constants';
+'use client';
 
-const ROWS = ['Wallet balance', 'Staked amount', 'Pending rewards'];
+import { SectionCard } from '@/components/section-card';
+import { amountRead } from '@/features/contracts/format-read';
+import { readText } from '@/features/contracts/read';
+import { ReadsNotice } from '@/features/contracts/reads-notice';
+import { usePool } from '@/features/contracts/use-pool';
+import { useWalletPosition } from '@/features/contracts/use-wallet-position';
 
 export function PositionList() {
+  const { stakingToken, rewardToken } = usePool();
+  const position = useWalletPosition();
+  const rows = [
+    { label: 'Wallet balance', value: amountRead(position.walletBalance, stakingToken) },
+    { label: 'Staked amount', value: amountRead(position.stakedBalance, stakingToken) },
+    { label: 'Pending rewards', value: amountRead(position.pendingRewards, rewardToken) },
+  ];
+
   return (
     <SectionCard id="position-heading" title="Your position">
       <dl className="divide-y">
-        {ROWS.map((label) => (
-          <div key={label} className="flex items-center justify-between gap-2 py-3">
-            <dt className="text-muted-foreground text-sm">{label}</dt>
-            <dd className="font-medium tabular-nums">{UNAVAILABLE}</dd>
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-2 py-3">
+            <dt className="text-muted-foreground text-sm">{row.label}</dt>
+            <dd className="text-right font-medium break-all tabular-nums">{readText(row.value)}</dd>
           </div>
         ))}
       </dl>
+      {position.failed ? <ReadsNotice failed isFetching={position.isFetching} /> : null}
     </SectionCard>
   );
 }

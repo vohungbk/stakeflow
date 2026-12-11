@@ -1,40 +1,46 @@
-import { SectionCard } from '@/components/section-card';
-import { Badge } from '@/components/ui/badge';
-import {
-  CHAIN_ID,
-  NETWORK_NAME,
-  POOL_NAME,
-  TOKEN_NAME,
-  TOKEN_SYMBOL,
-  UNAVAILABLE,
-} from '@/lib/constants';
+'use client';
 
-const FIELDS = [
-  { label: 'Staking token', value: TOKEN_SYMBOL, detail: `${TOKEN_NAME} · ERC-20` },
-  { label: 'Reward token', value: UNAVAILABLE },
-  { label: 'Total staked', value: UNAVAILABLE },
-  { label: 'Network', value: NETWORK_NAME, detail: `Testnet · Chain ID ${CHAIN_ID}` },
-];
+import { SectionCard } from '@/components/section-card';
+import { amountRead, tokenTitle } from '@/features/contracts/format-read';
+import { PoolStatusBadge } from '@/features/contracts/pool-status-badge';
+import { readText } from '@/features/contracts/read';
+import { ReadsNotice } from '@/features/contracts/reads-notice';
+import { usePool } from '@/features/contracts/use-pool';
+import { CHAIN_ID, NETWORK_NAME, POOL_NAME } from '@/lib/constants';
 
 export function AdminPoolOverview() {
+  const pool = usePool();
+  const fields = [
+    { label: 'Staking token', value: readText(tokenTitle(pool.stakingToken)) },
+    { label: 'Reward token', value: readText(tokenTitle(pool.rewardToken)) },
+    { label: 'Total staked', value: readText(amountRead(pool.totalStaked, pool.stakingToken)) },
+    {
+      label: 'Available rewards',
+      value: readText(amountRead(pool.availableRewards, pool.rewardToken)),
+    },
+    { label: 'Network', value: NETWORK_NAME, detail: `Testnet · Chain ID ${CHAIN_ID}` },
+    { label: 'Contract owner', value: readText(pool.owner) },
+  ];
+
   return (
     <SectionCard
       id="admin-pool-heading"
       title="Pool overview"
       description={POOL_NAME}
-      aside={<Badge variant="neutral">Status unavailable</Badge>}
+      aside={<PoolStatusBadge paused={pool.paused} />}
     >
-      <dl className="grid gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-4">
-        {FIELDS.map((field) => (
+      <dl className="grid gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3">
+        {fields.map((field) => (
           <div key={field.label} className="flex flex-col gap-1">
             <dt className="text-muted-foreground text-xs">{field.label}</dt>
-            <dd className="text-lg font-semibold">{field.value}</dd>
+            <dd className="text-lg font-semibold break-all">{field.value}</dd>
             {field.detail ? (
               <dd className="text-muted-foreground text-sm">{field.detail}</dd>
             ) : null}
           </div>
         ))}
       </dl>
+      <ReadsNotice failed={pool.failed} isFetching={pool.isFetching} />
     </SectionCard>
   );
 }
