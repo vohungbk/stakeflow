@@ -1,0 +1,9 @@
+{
+  "StakeFlowModule": {
+    "rewardRate": "1000000000000000n",
+    "owner": "0x3C36726D0106927FBC07dAeA25e699158b29de36"
+  },
+  "StakeFlowFunding": {
+    "rewardBudget": "3000000000000000000000n"
+  }
+}

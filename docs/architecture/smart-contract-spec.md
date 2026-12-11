@@ -26,7 +26,7 @@
 
 | Topic | Current state | Decide before |
 |---|---|---|
-| Reward rate value on Sepolia | Not approved. No default for Sepolia. The local demo uses 0.01 reward token per second for the whole pool. It cannot change after deployment | Sepolia deployment |
+| Reward rate value on Sepolia | 0.001 reward token per second for the whole pool on Sepolia. The local demo uses 0.01. It cannot change after deployment | Sepolia deployment |
 | APR display (PD-12) | The contract exposes `rewardRate` and `totalStaked`. No APR is computed | Web integration |
 | Confirmation depth and UI confirmation count | Not set | Indexer implementation |
 | Contract tests | Excluded from M3.5. ADR 0003 expects unit, fuzz and invariant tests | M4 |
@@ -128,4 +128,4 @@ The indexer filters by the staking contract address. Token `Transfer` and `Appro
 
 ## 8. Consumers
 
-`@stakeflow/contracts` exports `stakeFlowStakingAbi` and `mockErc20Abi` as `const`. Addresses and deployment blocks are in `packages/contracts/deployments/<chainId>.json`. No app imports them yet.
+`@stakeflow/contracts` exports `stakeFlowStakingAbi` and `mockErc20Abi` as `const`. Addresses and deployment blocks are in `packages/contracts/deployments/<chainId>.json`. Sepolia is `11155111.json`. No app imports them yet.

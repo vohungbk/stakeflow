@@ -1,0 +1,20 @@
+{
+  "chainId": 11155111,
+  "contracts": {
+    "stakingToken": {
+      "address": "0x35e130D85A3db791924D901c9bD2da2255dAaa36",
+      "deploymentBlock": 12315085,
+      "transactionHash": "0xa7d7aa799f20e9b4f989095dbcd123303cb417d01a2e77c2d33931b7bcc18436"
+    },
+    "rewardToken": {
+      "address": "0xD6b7E8A7DE0D57CA578DAb5183f3D0bb29d2aE4A",
+      "deploymentBlock": 12315085,
+      "transactionHash": "0xe4edf83f772e48d5c62c4c9d6b1777e65932a2470404552bf9793b7133e514ce"
+    },
+    "staking": {
+      "address": "0xc6174B93E97819333Ec37d71Cb767aEb0Fa21489",
+      "deploymentBlock": 12315090,
+      "transactionHash": "0x9d5d83952d958118af799529461f6ac8f6fc64c8e2ef553d952e9cd8a56aad82"
+    }
+  }
+}

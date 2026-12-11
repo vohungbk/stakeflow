@@ -2,7 +2,7 @@
 
 Non-custodial ERC-20 staking dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no audit.
 
-Current state: M3 technical foundation is complete. In M4, contract tests (M4.2) and wallet connection (M4.4) are implemented. The web app does not read or write contracts yet. Plan and status: [M4 roadmap](docs/roadmap/M4-integration-product-implementation.md).
+Current state: M3 technical foundation is complete. In M4, contract tests (M4.2) and wallet connection (M4.4) are implemented, and the contracts are deployed on Sepolia (M4.3). The web app does not read or write contracts yet. Plan and status: [M4 roadmap](docs/roadmap/M4-integration-product-implementation.md).
 
 ## Requirements
 

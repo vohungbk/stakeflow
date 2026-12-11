@@ -1,7 +1,16 @@
 // Read-only checks before a deployment. This script sends no transaction.
 import { existsSync } from 'node:fs';
 import hre, { network } from 'hardhat';
-import { encodeDeployData, formatEther, getAddress, parseEther, type Abi, type Hex } from 'viem';
+import {
+  encodeDeployData,
+  formatEther,
+  formatGwei,
+  getAddress,
+  parseEther,
+  parseGwei,
+  type Abi,
+  type Hex,
+} from 'viem';
 import {
   checkSepoliaSecrets,
   loadParameters,
@@ -12,10 +21,13 @@ import {
 
 // MockERC20.MAX_MINT_PER_CALL
 const MAX_MINT_PER_CALL = parseEther('1000');
-// Upper estimates for each funding transaction.
-const GAS_PER_MINT = 75_000n;
-const GAS_APPROVE_AND_FUND = 200_000n;
+// Upper estimates for the funding transactions. The contracts are not deployed yet, so they
+// cannot be estimated. Sepolia charges EIP-8037 state gas, which the local chain does not.
+const GAS_PER_MINT = 250_000n;
+const GAS_APPROVE_AND_FUND = 450_000n;
 const GAS_SAFETY_FACTOR = 2n;
+// Testnet fees can be near zero and rise quickly. Never estimate below this price.
+const MIN_FEE_PER_GAS = parseGwei('1');
 
 await run(async () => {
   if (process.env.HARDHAT_IGNITION_CONFIRM_DEPLOYMENT !== undefined) {
@@ -67,11 +79,20 @@ await run(async () => {
       args: [placeholderA, placeholderB, rewardRate, owner],
     }),
   ];
-  let gas = mintCalls * GAS_PER_MINT + GAS_APPROVE_AND_FUND;
-  for (const data of deployments) {
-    gas += await publicClient.estimateGas({ account: deployer, data });
+  const breakdown: [label: string, gas: bigint][] = [];
+  for (const [index, data] of deployments.entries()) {
+    const label = ['Deploy sfSTK', 'Deploy sfRWD', 'Deploy staking'][index]!;
+    breakdown.push([label, await publicClient.estimateGas({ account: deployer, data })]);
   }
-  const required = gas * (await publicClient.getGasPrice()) * GAS_SAFETY_FACTOR;
+  breakdown.push([`Mint x${mintCalls} (fixed)`, mintCalls * GAS_PER_MINT]);
+  breakdown.push(['Approve and fund (fixed)', GAS_APPROVE_AND_FUND]);
+  const gas = breakdown.reduce((total, [, units]) => total + units, 0n);
+  // Ignition's max fee: twice the base fee plus the priority fee. eth_gasPrice is lower.
+  const { baseFeePerGas } = await publicClient.getBlock();
+  if (baseFeePerGas === null) throw new Error('The latest block has no base fee.');
+  const networkFee = baseFeePerGas * 2n + (await publicClient.estimateMaxPriorityFeePerGas());
+  const feePerGas = networkFee > MIN_FEE_PER_GAS ? networkFee : MIN_FEE_PER_GAS;
+  const required = gas * feePerGas * GAS_SAFETY_FACTOR;
   const balance = await publicClient.getBalance({ address: deployer });
   const resumes = existsSync(new URL(`../ignition/deployments/chain-${chainId}/`, import.meta.url));
 
@@ -83,7 +104,12 @@ await run(async () => {
   console.log(`Reward budget: ${formatEther(rewardBudget)} (${mintCalls} mint calls)`);
   console.log(`Budget lasts:  ${rewardBudget / rewardRate} seconds of staked time`);
   console.log(`Balance:       ${formatEther(balance)} ETH`);
-  console.log(`Needed:        ${formatEther(required)} ETH (estimate with margin)`);
+  console.log('Gas units:');
+  for (const [label, units] of breakdown) console.log(`  ${label.padEnd(26)}${units}`);
+  console.log(`  ${'Total'.padEnd(26)}${gas}`);
+  console.log(`Network fee:   ${formatGwei(networkFee)} gwei per gas`);
+  console.log(`Priced at:     ${formatGwei(feePerGas)} gwei per gas`);
+  console.log(`Needed:        ${formatEther(required)} ETH (x${GAS_SAFETY_FACTOR} margin)`);
   if (resumes && chainId === SEPOLIA_CHAIN_ID) {
     console.log('Note: a deployment record exists. Ignition resumes it.');
   }

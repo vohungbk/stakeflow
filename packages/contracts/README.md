@@ -95,7 +95,19 @@ CONFIRM_FUNDING=31337 pnpm --filter @stakeflow/contracts fund:local
 
 ## Sepolia deployment
 
-Not performed yet. Preparation only.
+Deployed, verified on Etherscan and funded. Record: `deployments/11155111.json`.
+
+| Contract              | Address                                                                                                                              | Block    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| Staking token `sfSTK` | [`0x35e130D85A3db791924D901c9bD2da2255dAaa36`](https://sepolia.etherscan.io/address/0x35e130D85A3db791924D901c9bD2da2255dAaa36#code) | 12315085 |
+| Reward token `sfRWD`  | [`0xD6b7E8A7DE0D57CA578DAb5183f3D0bb29d2aE4A`](https://sepolia.etherscan.io/address/0xD6b7E8A7DE0D57CA578DAb5183f3D0bb29d2aE4A#code) | 12315085 |
+| `StakeFlowStaking`    | [`0xc6174B93E97819333Ec37d71Cb767aEb0Fa21489`](https://sepolia.etherscan.io/address/0xc6174B93E97819333Ec37d71Cb767aEb0Fa21489#code) | 12315090 |
+
+- Owner and deployer: `0x3C36726D0106927FBC07dAeA25e699158b29de36`.
+- Reward rate: 0.001 `sfRWD` per second.
+- Initial funding: 3,000 `sfRWD`, [`fundRewards` transaction](https://sepolia.etherscan.io/tx/0x391a83100a4dc341d4d660eea9f43a0767fbccf32a7db56c499c32552714366f).
+
+The steps below describe how it was done and how to repeat it.
 
 **Approval gate:** every step that sends a transaction needs explicit approval from the project owner, each time. Available credentials are not an approval.
 
@@ -107,7 +119,7 @@ Not performed yet. Preparation only.
 | Verify    | No, publishes the source | Required |
 | Fund      | Yes, mint, approve, fund | Required |
 
-### Decisions needed
+### Decisions
 
 | ID  | Decision        | Where it goes                                  |
 | --- | --------------- | ---------------------------------------------- |

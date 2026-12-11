@@ -1,6 +1,6 @@
 # M4 - Integration and Product Implementation
 
-> Status: Plan approved by the product owner on 2026-12-11. M4.2 and M4.4 are implemented. M4.3 is prepared only: nothing is deployed on Sepolia. The other milestones are not implemented. The decisions in section 5 stay open until confirmed one by one.
+> Status: Plan approved by the product owner on 2026-12-11. M4.2 and M4.4 are implemented. M4.3 is deployed, verified and funded on Sepolia; its manual verification is open. The other milestones are not implemented. The decisions in section 5 stay open until confirmed one by one.
 > M4.1 is this plan. Implementation starts at M4.2.
 
 ## 1. M3 baseline
@@ -84,7 +84,7 @@ Each milestone ends with: root `typecheck`, `lint`, `build` and `format:check` p
 ### M4.3 - Sepolia deployment and verification
 
 - **Goal:** Public, verified, funded contracts.
-- **Status:** Preparation done (preflight, parameters, funding script). Not deployed, not verified, not funded. Waiting for D1 to D5, then explicit owner approval before each transaction step.
+- **Status:** Deployed, verified and funded on Sepolia. D1 to D5 were set by the owner. Addresses: [contracts README](../../packages/contracts/README.md#sepolia-deployment). Open: the manual verification below (stake, unstake, `pause` from a non-owner) and owner review.
 - **Depends on:** M4.2. **Decisions:** D1 to D5.
 - **Scope:** Hardhat keystore secrets, `preflight:sepolia`, `deploy:sepolia`, `verify:sepolia`, `fund:sepolia`, commit the deployment records. Procedure: [contracts README](../../packages/contracts/README.md#sepolia-deployment).
 - **Files:** `packages/contracts/deployments/11155111.json`, `ignition/deployments/chain-11155111/`, `ignition/parameters/sepolia.json`, contracts README.
@@ -215,11 +215,11 @@ Never put private keys or API keys in source, commits, logs or documents.
 
 | ID | Decision | Notes |
 |---|---|---|
-| D1 | Reward rate | Not approved. The local demo uses 0.01 token per second, which is 864 per day. The mock mint gives 1,000 per call, so a budget needs one call for about each 27.8 hours at that rate. The rate cannot change later |
-| D2 | Deployer and owner wallet | Dedicated testnet wallet with Sepolia ETH. Same account as owner, or a separate one |
-| D3 | Etherscan API key | For source verification |
-| D4 | RPC provider | Separate keys for the web app (public, restrict by origin) and for API and deployment (secret). The provider's log range limit affects indexer settings |
-| D5 | Initial reward budget | Amount to mint and fund |
+| D1 | Reward rate | Decided: 0.001 token per second. The local demo uses 0.01 token per second, which is 864 per day. The mock mint gives 1,000 per call, so a budget needs one call for about each 27.8 hours at that rate. The rate cannot change later |
+| D2 | Deployer and owner wallet | Decided: `0x3C36726D0106927FBC07dAeA25e699158b29de36` is deployer and owner |
+| D3 | Etherscan API key | Set in the Hardhat keystore |
+| D4 | RPC provider | Deployment URL is set in the Hardhat keystore. The web and API keys are still open. Separate keys for the web app (public, restrict by origin) and for API and deployment (secret). The provider's log range limit affects indexer settings |
+| D5 | Initial reward budget | Decided and funded: 3,000 `sfRWD` |
 
 ### 5.2 Blocking before a specific implementation milestone
 

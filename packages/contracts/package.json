@@ -26,7 +26,7 @@
     "preflight:local": "hardhat run scripts/preflight.ts --network localhost",
     "preflight:sepolia": "hardhat run scripts/preflight.ts --network sepolia",
     "deploy:sepolia": "hardhat run scripts/preflight.ts --network sepolia && hardhat ignition deploy ignition/modules/StakeFlow.ts --network sepolia --parameters ignition/parameters/sepolia.json && hardhat run scripts/record-deployment.ts --network sepolia",
-    "verify:sepolia": "hardhat ignition verify chain-11155111",
+    "verify:sepolia": "hardhat ignition verify chain-11155111 --network sepolia",
     "fund:local": "hardhat build && node scripts/export-abis.ts && hardhat run scripts/fund-rewards.ts --network localhost",
     "fund:sepolia": "hardhat build && node scripts/export-abis.ts && hardhat run scripts/fund-rewards.ts --network sepolia"
   },
