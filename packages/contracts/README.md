@@ -9,6 +9,7 @@ Specification: [smart-contract-spec.md](../../docs/architecture/smart-contract-s
 | Path                   | Content                                          |
 | ---------------------- | ------------------------------------------------ |
 | `contracts/`           | `StakeFlowStaking`, `mocks/MockERC20`            |
+| `test/`                | Solidity tests. `test/helpers/` is shared code   |
 | `ignition/modules/`    | Deployment module                                |
 | `scripts/`             | ABI export, deployment record                    |
 | `deployments/`         | Public addresses and deployment blocks per chain |
@@ -31,6 +32,28 @@ Prefix each with `pnpm --filter @stakeflow/contracts`.
 | `verify:sepolia`    | Verify the source on Etherscan           |
 
 The first compile downloads the Solidity compiler.
+
+## Tests
+
+Tests are Solidity tests on the Hardhat 3 runner. They use `forge-std` (pinned tag), and need no second toolchain. Prefix each command with `pnpm --filter @stakeflow/contracts`, or run everything from the root with `pnpm test`.
+
+| Command          | Runs                                    |
+| ---------------- | --------------------------------------- |
+| `test`           | The complete suite                      |
+| `test:unit`      | Behavior of the staking and mock token  |
+| `test:revert`    | Reverts, reentrancy and boundary values |
+| `test:fuzz`      | Fuzz tests, 1,000 runs each             |
+| `test:invariant` | Invariants, 256 runs of 100 calls each  |
+
+The seed is fixed in `hardhat.config.ts`, so a run is repeatable.
+
+Properties covered:
+
+- Principal: the contract holds exactly `totalStaked`, and a user can take back only their own deposit.
+- Rewards: claimed, pending and unreleased rewards never exceed the funding, or the rate multiplied by the staked time. Nothing accrues after the budget is used.
+- Accounting: `totalStaked` equals the sum of positions, and every user can leave and claim at any point.
+
+Known precision limit: if the released amount times `1e18` is below `totalStaked`, that amount is lost as dust. It needs a very low reward rate.
 
 ## ABI export
 
