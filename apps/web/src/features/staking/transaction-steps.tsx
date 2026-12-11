@@ -1,24 +1,43 @@
-'use client';
-
-import { SectionCard } from '@/components/section-card';
 import { Badge } from '@/components/ui/badge';
-import { symbolOr } from '@/features/contracts/format-read';
-import { usePool } from '@/features/contracts/use-pool';
+import { isBusy, type TransactionState } from '@/features/transactions/store';
 
-export function TransactionSteps() {
-  const symbol = symbolOr(usePool().stakingToken, 'tokens');
+type Step = { label: string; variant: 'neutral' | 'info' | 'success' };
+
+function running(transaction: TransactionState | undefined, kind: 'approve' | 'stake'): boolean {
+  return transaction?.kind === kind && isBusy(transaction);
+}
+
+export function TransactionSteps({
+  symbol,
+  hasAmount,
+  approved,
+  transaction,
+}: {
+  symbol: string;
+  hasAmount: boolean;
+  approved: boolean;
+  transaction: TransactionState | undefined;
+}) {
+  const approval: Step = running(transaction, 'approve')
+    ? { label: 'In progress', variant: 'info' }
+    : approved
+      ? { label: 'Approved', variant: 'success' }
+      : { label: hasAmount ? 'Required' : 'Not started', variant: 'neutral' };
+  const stake: Step = running(transaction, 'stake')
+    ? { label: 'In progress', variant: 'info' }
+    : { label: approved ? 'Ready' : 'Not started', variant: 'neutral' };
+
   const steps = [
-    { title: `Approve ${symbol}`, detail: 'Allow the pool to use your tokens' },
-    { title: `Stake ${symbol}`, detail: 'Deposit tokens into the pool' },
+    { title: `Approve ${symbol}`, detail: 'Allow the pool to use this exact amount', ...approval },
+    { title: `Stake ${symbol}`, detail: 'Deposit tokens into the pool', ...stake },
   ];
 
   return (
-    <SectionCard
-      id="steps-heading"
-      title="Transaction steps"
-      description="Each step is a separate on-chain transaction. Approval is needed only when required."
-    >
-      <ol className="divide-y border-t">
+    <div className="flex flex-col gap-1">
+      <p className="text-muted-foreground text-xs">
+        Each step is a separate wallet transaction. Approval is needed only when required.
+      </p>
+      <ol className="divide-y border-y">
         {steps.map((step, index) => (
           <li key={step.title} className="flex items-center gap-3 py-3">
             <span
@@ -31,10 +50,10 @@ export function TransactionSteps() {
               <p className="text-sm font-semibold">{step.title}</p>
               <p className="text-muted-foreground text-xs">{step.detail}</p>
             </div>
-            <Badge variant="neutral">Not started</Badge>
+            <Badge variant={step.variant}>{step.label}</Badge>
           </li>
         ))}
       </ol>
-    </SectionCard>
+    </div>
   );
 }
