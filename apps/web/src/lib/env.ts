@@ -12,6 +12,11 @@ function optionalHttpUrl(name: string, value: string | undefined): string | unde
 }
 
 export const env = {
+  /** Base URL of the StakeFlow API. */
+  apiUrl: (
+    optionalHttpUrl('NEXT_PUBLIC_API_URL', process.env.NEXT_PUBLIC_API_URL) ??
+    'http://localhost:3001'
+  ).replace(/\/+$/, ''),
   /** Unset means the public RPC from the Viem chain definition. Use it for development only. */
   sepoliaRpcUrl: optionalHttpUrl(
     'NEXT_PUBLIC_SEPOLIA_RPC_URL',

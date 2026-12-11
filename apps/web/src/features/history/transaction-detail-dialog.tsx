@@ -1,0 +1,166 @@
+'use client';
+
+import type { Transaction } from '@stakeflow/shared';
+import { ArrowUpRight, SearchX } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { EmptyState } from '@/components/states/empty-state';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ApiRequestError } from '@/lib/api';
+import { NETWORK_NAME } from '@/lib/constants';
+import { explorerTxUrl } from '@/lib/explorer';
+import { StatusBadge, TypeLabel } from './badges';
+import { eventAmount, formatTimestamp, TYPES, type Tokens } from './presentation';
+import { useTransactionDetail } from './queries';
+import { RequestError } from './request-error';
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between sm:gap-4">
+      <dt className="text-muted-foreground shrink-0 font-semibold">{label}</dt>
+      <dd className="min-w-0 break-all sm:text-right">{children}</dd>
+    </div>
+  );
+}
+
+function Details({ transaction, tokens }: { transaction: Transaction; tokens: Tokens }) {
+  return (
+    <>
+      <dl className="divide-y border-y text-sm">
+        <Field label="Type">
+          <span className="inline-flex">
+            <TypeLabel type={transaction.type} />
+          </span>
+        </Field>
+        <Field label="Status">
+          <StatusBadge status={transaction.status} />
+        </Field>
+        <Field label="Date">{formatTimestamp(transaction.blockTimestamp)}</Field>
+        <Field label="Block">{transaction.blockNumber}</Field>
+        <Field label="Transaction hash">
+          <span className="font-mono">{transaction.hash}</span>
+        </Field>
+        {transaction.walletAddress ? (
+          <Field label="Wallet">
+            <span className="font-mono">{transaction.walletAddress}</span>
+          </Field>
+        ) : null}
+        <Field label="Contract">
+          <span className="font-mono">{transaction.contractAddress}</span>
+        </Field>
+      </dl>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold">Contract events</h3>
+        <ul className="flex flex-col gap-2">
+          {transaction.events.map((event) => {
+            const amount = eventAmount(event, tokens, true);
+
+            return (
+              <li
+                key={event.logIndex}
+                className="flex flex-col gap-1 rounded-md border p-3 text-sm"
+              >
+                <p className="flex flex-wrap justify-between gap-2">
+                  <span className="font-semibold">{TYPES[event.type].label}</span>
+                  {amount ? <span className="break-all tabular-nums">{amount}</span> : null}
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  {event.eventName} · log {event.logIndex}
+                </p>
+                {event.walletAddress && event.walletAddress !== transaction.walletAddress ? (
+                  <p className="text-muted-foreground font-mono text-xs break-all">
+                    {event.walletAddress}
+                  </p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+function DetailBody({ hash, tokens }: { hash: string; tokens: Tokens }) {
+  const { data, error, isFetching, refetch } = useTransactionDetail(hash);
+
+  if (data) return <Details transaction={data} tokens={tokens} />;
+
+  if (error) {
+    const retry = () => void refetch();
+
+    if (error instanceof ApiRequestError && error.code === 'TRANSACTION_NOT_FOUND') {
+      return (
+        <EmptyState
+          icon={SearchX}
+          title="Transaction not found"
+          description="It is not in the indexed history. It may still be indexing, or its block was replaced."
+          action={
+            <Button variant="outline" disabled={isFetching} onClick={retry}>
+              Retry
+            </Button>
+          }
+        />
+      );
+    }
+
+    return (
+      <RequestError
+        title="Details unavailable"
+        error={error}
+        isFetching={isFetching}
+        onRetry={retry}
+      />
+    );
+  }
+
+  return (
+    <div role="status" className="flex flex-col gap-3">
+      <span className="sr-only">Loading transaction details</span>
+      {Array.from({ length: 6 }, (_, index) => (
+        <Skeleton key={index} className="h-6" />
+      ))}
+    </div>
+  );
+}
+
+/** Open while `hash` is set. The explorer link stays available if the details do not load. */
+export function TransactionDetailDialog({
+  hash,
+  tokens,
+  onClose,
+}: {
+  hash: string | null;
+  tokens: Tokens;
+  onClose: () => void;
+}) {
+  const url = hash ? explorerTxUrl(hash) : undefined;
+
+  return (
+    <Dialog open={hash !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Transaction details</DialogTitle>
+          <DialogDescription>Indexed contract events on {NETWORK_NAME}.</DialogDescription>
+        </DialogHeader>
+        {hash ? <DetailBody hash={hash} tokens={tokens} /> : null}
+        {url ? (
+          <Button variant="outline" asChild>
+            <a href={url} target="_blank" rel="noreferrer">
+              View on Explorer
+              <ArrowUpRight aria-hidden />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </Button>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}

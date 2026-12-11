@@ -93,6 +93,7 @@ The API reads `apps/api/.env`. The web app reads `apps/web/.env.local`, which is
 | `INDEXER_ENABLED`             | api | `false`                              | No     |
 | `SEPOLIA_RPC_URL`             | api | None. Needed when the indexer is on  | Yes    |
 | `INDEXER_*` (other)           | api | See `apps/api/.env.example`          | No     |
+| `NEXT_PUBLIC_API_URL`         | web | `http://localhost:3001`              | No     |
 | `NEXT_PUBLIC_SEPOLIA_RPC_URL` | web | Public RPC of Viem's `sepolia` chain | No     |
 
 `NEXT_PUBLIC_SEPOLIA_RPC_URL` is visible in the browser and fixed at build time. Security risk: a key inside this URL can be copied. Use a separate key, restricted by origin, and never a server key. The public RPC is for development only.
