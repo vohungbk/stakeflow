@@ -1,18 +1,21 @@
 'use client';
 
+import { isAddressEqual } from 'viem';
+import { usePool } from '@/features/contracts/use-pool';
 import { useWallet } from '@/features/wallet/use-wallet';
-import { AdminAccessView } from './admin-access';
+import { AdminAccessView, type AdminAccess } from './admin-access';
 
-/**
- * A connected wallet is not an admin. Until the contract owner is read on chain, access stays
- * unavailable for every connected wallet.
- */
+/** Only the wallet that equals the on-chain `owner()` sees the admin controls. */
 export function WalletAdminAccess() {
   const wallet = useWallet();
+  const { owner } = usePool();
 
-  return (
-    <AdminAccessView
-      access={{ status: wallet.status === 'connected' ? 'unavailable' : 'disconnected' }}
-    />
-  );
+  let access: AdminAccess;
+  if (wallet.status !== 'connected') access = { status: 'disconnected' };
+  else if (wallet.network !== 'sepolia') access = { status: 'wrong-network' };
+  else if (owner.status !== 'ready') access = { status: owner.status };
+  else if (isAddressEqual(owner.value, wallet.address)) access = { status: 'authorized' };
+  else access = { status: 'denied', address: wallet.address };
+
+  return <AdminAccessView access={access} />;
 }

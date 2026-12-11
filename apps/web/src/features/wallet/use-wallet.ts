@@ -10,7 +10,12 @@ export type WalletNetwork = 'sepolia' | 'unsupported' | 'unknown';
 export type Wallet =
   | { status: 'disconnected' }
   | { status: 'connecting' }
-  | { status: 'connected'; address: `0x${string}`; network: WalletNetwork };
+  | {
+      status: 'connected';
+      address: `0x${string}`;
+      network: WalletNetwork;
+      chainId: number | undefined;
+    };
 
 const subscribeToNothing = () => () => {};
 
@@ -43,7 +48,7 @@ export function useWallet(): Wallet {
     network = chainId === sepolia.id ? 'sepolia' : 'unsupported';
   }
 
-  return { status: 'connected', address, network };
+  return { status: 'connected', address, network, chainId };
 }
 
 /** Whether the wallet can be used. An unsupported or unknown network is a wrong network. */
