@@ -1,3 +1,6 @@
+import type { MetadataCheck } from './metadata';
+import type { AssetType, SupportedAsset } from './registry-schema';
+
 /**
  * Portfolio asset model. Raw amounts are decimal strings and are never converted to a JavaScript
  * number. Convert with `BigInt(rawBalance)` when math is needed.
@@ -6,15 +9,8 @@
  * app. Move it to `@stakeflow/shared` when a backend endpoint needs it.
  */
 
-/** Static description of an asset the portfolio supports. Metadata is read on-chain. */
-export interface PortfolioAssetDefinition {
-  /** Stable key: `<chainId>:native` or `<chainId>:<lowercase token address>`. */
-  id: string;
-  chainId: number;
-  /** Null for the native asset. Otherwise a checksummed address. */
-  contractAddress: `0x${string}` | null;
-  isNative: boolean;
-}
+/** An entry of the Supported Assets Registry. */
+export type PortfolioAssetDefinition = SupportedAsset;
 
 /** A balance that was read. */
 export interface PortfolioAsset {
@@ -25,9 +21,15 @@ export interface PortfolioAsset {
   /** Checksummed token address. Null for the native asset. */
   contractAddress: `0x${string}` | null;
   isNative: boolean;
+  assetType: AssetType;
+  /** Canonical values from the registry. */
   symbol: string;
   name: string;
+  displayName: string;
   decimals: number;
+  order: number;
+  /** Registry metadata compared with the contract. Native assets use the chain config. */
+  metadata: MetadataCheck | { status: 'verified'; source: 'chain' };
   /** Exact amount in the smallest unit, as a base-10 string. */
   rawBalance: string;
   /** Exact amount in whole units, with no rounding. Cut it for display. */
@@ -37,7 +39,12 @@ export interface PortfolioAsset {
 /** Result for one asset. One failed asset does not affect the others. */
 export type PortfolioAssetResult =
   | { status: 'loading'; definition: PortfolioAssetDefinition }
-  | { status: 'error'; definition: PortfolioAssetDefinition }
+  /** `reason` says why the balance cannot be shown. */
+  | {
+      status: 'error';
+      definition: PortfolioAssetDefinition;
+      reason: 'read-failed' | 'decimals-unverified';
+    }
   | { status: 'ready'; definition: PortfolioAssetDefinition; asset: PortfolioAsset };
 
 export type PortfolioState =

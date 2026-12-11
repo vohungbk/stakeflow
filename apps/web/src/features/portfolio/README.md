@@ -30,3 +30,18 @@ Reads are cached for 30 seconds and refresh with `refetch()` or `useRefreshContr
 ## Add a chain
 
 Add it to the Wagmi config, then to `SUPPORTED_ASSETS` in `assets.ts`.
+
+# Supported Assets Registry (M5.2)
+
+- `assets.ts` is the registry: static, code-managed, validated at load by `registry-schema.ts`
+  (zod). It rejects invalid entries, duplicate ids and duplicate token addresses per chain.
+- Native metadata comes from the Viem chain definition. Token addresses come from the deployment
+  record. Token name, symbol and decimals are configured and compared with the contract.
+- `metadata.ts` compares contract metadata with the registry: `verified`, `mismatch` or
+  `unavailable`. The registry stays canonical. If the contract decimals are not confirmed, the
+  balance is not shown (`error`, reason `decimals-unverified`), because it could be misformatted.
+- Only registered assets are read. An address that is not in the registry is not supported.
+- No logo is set (no verified source). Use `assetFallbackLabel` for a text icon.
+- API decision: no endpoint. The registry is code in the web app and the only consumer is the
+  frontend. A backend copy would duplicate it. When an API needs it, move `registry-schema.ts`
+  and the entries to `@stakeflow/shared` and import them from both apps.

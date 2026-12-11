@@ -6,12 +6,8 @@ import { useBalance, useReadContracts } from 'wagmi';
 import { CONTRACT_SCOPE, READ_STALE_TIME } from '@/features/contracts/query';
 import { useWallet } from '@/features/wallet/use-wallet';
 import { tokenAbi } from '@/lib/contracts';
-import {
-  isSupportedChain,
-  nativeAssetName,
-  supportedAssets,
-  type ConfiguredChainId,
-} from './assets';
+import { isSupportedChain, supportedAssets, type ConfiguredChainId } from './assets';
+import { checkTokenMetadata } from './metadata';
 import type {
   PortfolioAsset,
   PortfolioAssetDefinition,
@@ -142,23 +138,20 @@ export function usePortfolioAssets() {
 function nativeResult(
   definition: PortfolioAssetDefinition,
   account: `0x${string}`,
-  query: { data?: { value: bigint; decimals: number; symbol: string }; isPending: boolean },
+  query: { data?: { value: bigint }; isPending: boolean },
 ): PortfolioAssetResult {
   const { data, isPending } = query;
-  if (data) {
-    return {
-      status: 'ready',
-      definition,
-      asset: buildAsset(definition, account, {
-        // Wagmi gives the symbol and decimals. The chain definition gives the name.
-        name: nativeAssetName(definition.chainId, data.symbol),
-        symbol: data.symbol,
-        decimals: data.decimals,
-        value: data.value,
-      }),
-    };
+  if (!data) {
+    return isPending
+      ? { status: 'loading', definition }
+      : { status: 'error', definition, reason: 'read-failed' };
   }
-  return { status: isPending ? 'loading' : 'error', definition };
+  // Native metadata is the registry value, which comes from the chain definition.
+  return {
+    status: 'ready',
+    definition,
+    asset: buildAsset(definition, account, data.value, { status: 'verified', source: 'chain' }),
+  };
 }
 
 type CallResult = { status: 'success'; result: unknown } | { status: 'failure'; error: Error };
@@ -169,38 +162,35 @@ function tokenResult(
   results: readonly CallResult[] | undefined,
   isPending: boolean,
 ): PortfolioAssetResult {
-  if (!results) return { status: isPending ? 'loading' : 'error', definition };
+  if (!results) {
+    return isPending
+      ? { status: 'loading', definition }
+      : { status: 'error', definition, reason: 'read-failed' };
+  }
 
   const [balance, name, symbol, decimals] = results;
-  if (
-    balance?.status !== 'success' ||
-    name?.status !== 'success' ||
-    symbol?.status !== 'success' ||
-    decimals?.status !== 'success' ||
-    typeof balance.result !== 'bigint' ||
-    typeof name.result !== 'string' ||
-    typeof symbol.result !== 'string' ||
-    typeof decimals.result !== 'number'
-  ) {
-    return { status: 'error', definition };
+  if (balance?.status !== 'success' || typeof balance.result !== 'bigint') {
+    return { status: 'error', definition, reason: 'read-failed' };
+  }
+
+  const metadata = checkTokenMetadata(definition, { name, symbol, decimals });
+  // The balance is formatted with the registry decimals, so the contract must confirm them.
+  if (metadata.onchain.decimals !== definition.decimals) {
+    return { status: 'error', definition, reason: 'decimals-unverified' };
   }
 
   return {
     status: 'ready',
     definition,
-    asset: buildAsset(definition, account, {
-      name: name.result,
-      symbol: symbol.result,
-      decimals: decimals.result,
-      value: balance.result,
-    }),
+    asset: buildAsset(definition, account, balance.result, metadata),
   };
 }
 
 function buildAsset(
   definition: PortfolioAssetDefinition,
   account: `0x${string}`,
-  data: { name: string; symbol: string; decimals: number; value: bigint },
+  value: bigint,
+  metadata: PortfolioAsset['metadata'],
 ): PortfolioAsset {
   return {
     id: definition.id,
@@ -208,10 +198,14 @@ function buildAsset(
     walletAddress: account,
     contractAddress: definition.contractAddress,
     isNative: definition.isNative,
-    symbol: data.symbol,
-    name: data.name,
-    decimals: data.decimals,
-    rawBalance: data.value.toString(),
-    formattedBalance: formatUnits(data.value, data.decimals),
+    assetType: definition.type,
+    symbol: definition.symbol,
+    name: definition.name,
+    displayName: definition.displayName,
+    decimals: definition.decimals,
+    order: definition.order,
+    metadata,
+    rawBalance: value.toString(),
+    formattedBalance: formatUnits(value, definition.decimals),
   };
 }
