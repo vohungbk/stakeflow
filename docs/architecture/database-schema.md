@@ -26,9 +26,7 @@ Choices made in M4.8:
 - Addresses are stored in lower case.
 - Confirmation depth and rollback limit: see the [indexer README](../../apps/api/src/modules/indexer/README.md#confirmation-policy-d7).
 
-## Open points
+Choices made in M4.9:
 
-| Point                                                                  | Decide before            |
-| ---------------------------------------------------------------------- | ------------------------ |
-| History filters, pagination and how admin events combine with accounts | API specification        |
-| Index for the event type filter                                        | API specification        |
+- History filters, pagination and admin events: see the [transactions README](../../apps/api/src/modules/transactions/README.md).
+- No new column or index. The wallet filter uses the account index, the detail query uses the unique key. The event type filter runs on the rows of one wallet.

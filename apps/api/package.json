@@ -21,6 +21,7 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@stakeflow/contracts": "workspace:*",
+    "@stakeflow/shared": "workspace:*",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
     "viem": "2.58.10",

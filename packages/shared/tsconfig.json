@@ -1,0 +1,11 @@
+{
+  "extends": "@stakeflow/config/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts"]
+}

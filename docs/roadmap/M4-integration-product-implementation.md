@@ -169,6 +169,7 @@ Each milestone ends with: root `typecheck`, `lint`, `build` and `format:check` p
 
 ### M4.9 - History API
 
+- **Status:** Implemented. Waiting for owner review. D10 is option (a). Changed from the scope below: page and limit pagination instead of a cursor, indexer status stays at `/health/indexer`, and no Vitest tests. See the [transactions README](../../apps/api/src/modules/transactions/README.md).
 - **Goal:** Read-only history endpoints.
 - **Depends on:** M4.8. **Decisions:** D10.
 - **Scope:** `packages/shared` with zod request and response schemas (`data-flow.md` section 2). Transaction list with account and event type filters and cursor pagination on block number and log index. Indexer status endpoint. Amounts as decimal strings, one stored address form (recommended: lower case), page size limit, one error shape. Vitest tests.

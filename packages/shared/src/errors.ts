@@ -1,0 +1,19 @@
+import { z } from 'zod';
+
+export const apiErrorCodeSchema = z.enum([
+  'INVALID_REQUEST',
+  'TRANSACTION_NOT_FOUND',
+  'DATABASE_UNAVAILABLE',
+  'INTERNAL_ERROR',
+]);
+
+/** The one error shape of the API. */
+export const apiErrorSchema = z.object({
+  code: apiErrorCodeSchema,
+  message: z.string(),
+  /** Only for INVALID_REQUEST. */
+  details: z.array(z.object({ field: z.string(), message: z.string() })).optional(),
+});
+
+export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
+export type ApiError = z.infer<typeof apiErrorSchema>;

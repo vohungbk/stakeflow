@@ -140,11 +140,12 @@ Rules:
 | -------------------- | ---------------------- | ---------------------------------- | ----------------- |
 | `apps/web`           | `@stakeflow/web`       | Next.js UI                         | `packages/*`      |
 | `apps/api`           | `@stakeflow/api`       | NestJS API and indexer module      | `packages/*`      |
+| `packages/shared`    | `@stakeflow/shared`    | API request and response schemas   | `packages/config` |
 | `packages/config`    | `@stakeflow/config`    | TypeScript and ESLint presets      | No app            |
 | `packages/contracts` | `@stakeflow/contracts` | Solidity, deployment, ABIs         | `packages/config` |
 | `docs`               | -                      | Product and architecture documents | -                 |
 
-Apps never import each other. `packages/shared` is added when it has content. See `docs/architecture/repository-structure.md`.
+Apps never import each other. `packages/shared` holds the API schemas. See `docs/architecture/repository-structure.md`.
 
 Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
 
@@ -157,7 +158,7 @@ Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
 | `health/`                        | Liveness, readiness and indexer status     |
 | `chain/`                         | The only RPC client (Viem)                 |
 | `indexer/`                       | Sepolia event indexer. See its `README.md` |
-| `transactions/`                  | Boundary only. Later the history queries   |
+| `transactions/`                  | History API. See its `README.md`           |
 
 ## Web app layout
 

@@ -41,6 +41,9 @@ importers:
       '@stakeflow/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@stakeflow/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
@@ -218,6 +221,25 @@ importers:
       viem:
         specifier: 2.58.10
         version: 2.58.10(typescript@6.0.3)(zod@3.25.76)
+
+  packages/shared:
+    dependencies:
+      viem:
+        specifier: 2.58.10
+        version: 2.58.10(typescript@6.0.3)(zod@4.6.7)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@stakeflow/config':
+        specifier: workspace:*
+        version: link:../config
+      eslint:
+        specifier: 10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
 packages:
 
