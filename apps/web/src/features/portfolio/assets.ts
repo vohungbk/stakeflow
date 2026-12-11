@@ -1,71 +1,14 @@
-import { sepolia } from 'viem/chains';
+import { createSupportedAssetRegistry, type SupportedAsset } from '@stakeflow/shared';
 import { deployment } from '@/lib/contracts';
-import { SEPOLIA_EXPLORER_URL } from '@/lib/explorer';
 import type { wagmiConfig } from '@/lib/wagmi';
-import { buildRegistry, type AssetInput, type SupportedAsset } from './registry-schema';
 
 /**
  * Supported Assets Registry. The only source of what the portfolio treats as supported.
- *
- * - Native assets take their metadata from the Viem chain definition.
- * - Token addresses come only from the deployment record. Never add an address by hand.
- * - Token name, symbol and decimals below are configured here. They were checked on Sepolia
- *   against the contracts, and they are compared with the contracts again at runtime. A
- *   difference is reported and the registry value stays canonical.
- * - A logo is not set, because there is no verified source. The UI shows a text fallback.
- *
- * To support another chain: add it to the Wagmi config, then add its entries here.
+ * The entries live in `@stakeflow/shared`, so the API uses the same registry. Token addresses come
+ * from the deployment record. Validated at load: an invalid or duplicate entry throws.
  */
-function entries(): AssetInput[] {
-  const { nativeCurrency } = sepolia;
-  const list: AssetInput[] = [
-    {
-      chainId: sepolia.id,
-      type: 'native',
-      contractAddress: null,
-      symbol: nativeCurrency.symbol,
-      name: nativeCurrency.name,
-      displayName: nativeCurrency.name,
-      decimals: nativeCurrency.decimals,
-      enabled: true,
-      order: 0,
-    },
-  ];
-
-  if (deployment) {
-    list.push(
-      {
-        chainId: sepolia.id,
-        type: 'erc20',
-        contractAddress: deployment.stakingToken,
-        symbol: 'sfSTK',
-        name: 'StakeFlow Test Stake',
-        displayName: 'StakeFlow Stake',
-        decimals: 18,
-        enabled: true,
-        order: 1,
-        explorerUrl: `${SEPOLIA_EXPLORER_URL}/token/${deployment.stakingToken}`,
-      },
-      {
-        chainId: sepolia.id,
-        type: 'erc20',
-        contractAddress: deployment.rewardToken,
-        symbol: 'sfRWD',
-        name: 'StakeFlow Test Reward',
-        displayName: 'StakeFlow Reward',
-        decimals: 18,
-        enabled: true,
-        order: 2,
-        explorerUrl: `${SEPOLIA_EXPLORER_URL}/token/${deployment.rewardToken}`,
-      },
-    );
-  }
-
-  return list;
-}
-
-/** Validated at load. An invalid or duplicate entry throws, so a bad registry never runs. */
-export const SUPPORTED_ASSET_REGISTRY: readonly SupportedAsset[] = buildRegistry(entries());
+export const SUPPORTED_ASSET_REGISTRY: readonly SupportedAsset[] =
+  createSupportedAssetRegistry(deployment);
 
 /** Chain IDs known to the Wagmi config. It widens when a chain is added there. */
 export type ConfiguredChainId = (typeof wagmiConfig)['chains'][number]['id'];

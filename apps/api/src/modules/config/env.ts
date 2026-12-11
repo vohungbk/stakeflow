@@ -38,10 +38,30 @@ const envSchema = z
     INDEXER_BLOCK_RANGE: integer(1, 10_000, 500),
     INDEXER_POLL_INTERVAL_MS: integer(1000, 600_000, 12_000),
     INDEXER_CONFIRMATIONS: integer(0, 1000, 12),
+
+    // Market data (CoinGecko). It works without a key at a low rate limit.
+    // Secret. It is only sent to the provider and never returned or logged.
+    COINGECKO_API_KEY: blankAsUnset(z.string().trim().min(1).optional()),
+    // A host of a paid plan is `https://pro-api.coingecko.com/api/v3`.
+    MARKET_API_BASE_URL: blankAsUnset(
+      z
+        .url({ protocol: /^https$/ })
+        .transform((value) => value.replace(/\/+$/, ''))
+        .default('https://api.coingecko.com/api/v3'),
+    ),
+    MARKET_REQUEST_TIMEOUT_MS: integer(1000, 60_000, 8000),
+    // A price younger than this is served from memory.
+    MARKET_CACHE_TTL_SECONDS: integer(5, 3600, 60),
+    // A price whose provider update is older than this is marked stale.
+    MARKET_STALE_AFTER_SECONDS: integer(30, 86_400, 900),
   })
   .refine((env) => !env.INDEXER_ENABLED || env.SEPOLIA_RPC_URL, {
     path: ['SEPOLIA_RPC_URL'],
     message: 'Required when INDEXER_ENABLED is true',
+  })
+  .refine((env) => env.MARKET_STALE_AFTER_SECONDS >= env.MARKET_CACHE_TTL_SECONDS, {
+    path: ['MARKET_STALE_AFTER_SECONDS'],
+    message: 'Must not be lower than MARKET_CACHE_TTL_SECONDS',
   });
 
 export type Env = z.infer<typeof envSchema>;

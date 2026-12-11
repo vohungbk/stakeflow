@@ -8,7 +8,7 @@ export {
   SUPPORTED_ASSET_REGISTRY,
 } from './assets';
 export type { MetadataCheck, MetadataStatus } from './metadata';
-export type { AssetType, SupportedAsset } from './registry-schema';
+export type { AssetType, SupportedAsset } from '@stakeflow/shared';
 export type {
   PortfolioAsset,
   PortfolioAssetDefinition,

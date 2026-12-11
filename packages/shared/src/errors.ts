@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const apiErrorCodeSchema = z.enum([
   'INVALID_REQUEST',
   'TRANSACTION_NOT_FOUND',
+  'UNSUPPORTED_ASSET',
   'DATABASE_UNAVAILABLE',
   'INTERNAL_ERROR',
 ]);

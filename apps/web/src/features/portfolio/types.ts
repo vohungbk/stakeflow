@@ -1,5 +1,5 @@
 import type { MetadataCheck } from './metadata';
-import type { AssetType, SupportedAsset } from './registry-schema';
+import type { AssetType, SupportedAsset } from '@stakeflow/shared';
 
 /**
  * Portfolio asset model. Raw amounts are decimal strings and are never converted to a JavaScript

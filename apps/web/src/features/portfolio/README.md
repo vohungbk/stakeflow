@@ -33,8 +33,9 @@ Add it to the Wagmi config, then to `SUPPORTED_ASSETS` in `assets.ts`.
 
 # Supported Assets Registry (M5.2)
 
-- `assets.ts` is the registry: static, code-managed, validated at load by `registry-schema.ts`
-  (zod). It rejects invalid entries, duplicate ids and duplicate token addresses per chain.
+- The registry is static and code-managed in `@stakeflow/shared` (`assets.ts`), so the web app and
+  the API (M5.3) use the same one. `assets.ts` here builds it with the deployment record and
+  validates it at load (zod). It rejects invalid entries, duplicate ids and duplicate token addresses per chain.
 - Native metadata comes from the Viem chain definition. Token addresses come from the deployment
   record. Token name, symbol and decimals are configured and compared with the contract.
 - `metadata.ts` compares contract metadata with the registry: `verified`, `mismatch` or
@@ -42,6 +43,5 @@ Add it to the Wagmi config, then to `SUPPORTED_ASSETS` in `assets.ts`.
   balance is not shown (`error`, reason `decimals-unverified`), because it could be misformatted.
 - Only registered assets are read. An address that is not in the registry is not supported.
 - No logo is set (no verified source). Use `assetFallbackLabel` for a text icon.
-- API decision: no endpoint. The registry is code in the web app and the only consumer is the
-  frontend. A backend copy would duplicate it. When an API needs it, move `registry-schema.ts`
-  and the entries to `@stakeflow/shared` and import them from both apps.
+- API: the registry moved to `@stakeflow/shared` in M5.3, when the Market module needed it. The
+  entries and schema exist once.

@@ -1,5 +1,5 @@
-// Pure module: only viem and zod, so it can be checked without the app.
 import { getAddress, isAddress } from 'viem';
+import { sepolia } from 'viem/chains';
 import { z } from 'zod';
 
 export const ASSET_TYPES = ['native', 'erc20'] as const;
@@ -119,4 +119,75 @@ export function buildRegistry(inputs: readonly unknown[]): readonly SupportedAss
   });
 
   return assets.sort((a, b) => a.chainId - b.chainId || a.order - b.order);
+}
+
+/** Explorer of Ethereum Sepolia. The only verified explorer source in the project. */
+const SEPOLIA_EXPLORER_URL = 'https://sepolia.etherscan.io';
+
+/** Token addresses of the deployment record (`packages/contracts/deployments/11155111.json`). */
+export interface TokenDeployment {
+  stakingToken: string;
+  rewardToken: string;
+}
+
+/**
+ * The Supported Assets Registry, shared by the web app and the API.
+ *
+ * - The native asset takes its metadata from the Viem chain definition.
+ * - Token addresses come only from the deployment record that the caller passes. Never add an
+ *   address by hand.
+ * - Token name, symbol and decimals are configured here. They were checked on Sepolia against the
+ *   contracts. The web app compares them with the contracts again at runtime.
+ * - A logo is not set, because there is no verified source.
+ *
+ * To support another chain: add it to the Wagmi config, then add its entries here.
+ */
+export function createSupportedAssetRegistry(
+  deployment: TokenDeployment | undefined,
+): readonly SupportedAsset[] {
+  const { nativeCurrency } = sepolia;
+  const entries: AssetInput[] = [
+    {
+      chainId: sepolia.id,
+      type: 'native',
+      contractAddress: null,
+      symbol: nativeCurrency.symbol,
+      name: nativeCurrency.name,
+      displayName: nativeCurrency.name,
+      decimals: nativeCurrency.decimals,
+      enabled: true,
+      order: 0,
+    },
+  ];
+
+  if (deployment) {
+    entries.push(
+      {
+        chainId: sepolia.id,
+        type: 'erc20',
+        contractAddress: deployment.stakingToken,
+        symbol: 'sfSTK',
+        name: 'StakeFlow Test Stake',
+        displayName: 'StakeFlow Stake',
+        decimals: 18,
+        enabled: true,
+        order: 1,
+        explorerUrl: `${SEPOLIA_EXPLORER_URL}/token/${deployment.stakingToken}`,
+      },
+      {
+        chainId: sepolia.id,
+        type: 'erc20',
+        contractAddress: deployment.rewardToken,
+        symbol: 'sfRWD',
+        name: 'StakeFlow Test Reward',
+        displayName: 'StakeFlow Reward',
+        decimals: 18,
+        enabled: true,
+        order: 2,
+        explorerUrl: `${SEPOLIA_EXPLORER_URL}/token/${deployment.rewardToken}`,
+      },
+    );
+  }
+
+  return buildRegistry(entries);
 }
