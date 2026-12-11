@@ -11,6 +11,10 @@ const LABELS: Record<TransactionKind, string> = {
   stake: 'Stake',
   unstake: 'Unstake',
   claim: 'Claim rewards',
+  approveReward: 'Reward approval',
+  fund: 'Fund rewards',
+  pause: 'Pause staking',
+  unpause: 'Unpause staking',
 };
 
 function describe(state: TransactionState): { text: string; tone: string } {

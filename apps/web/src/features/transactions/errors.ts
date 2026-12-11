@@ -7,9 +7,11 @@ import {
 } from 'viem';
 import { NETWORK_NAME } from '@/lib/constants';
 
-/** Plain messages for the custom errors that these four transactions can raise. */
+/** Plain messages for the custom errors that the user and admin transactions can raise. */
 const REVERT_MESSAGES: Record<string, string> = {
   EnforcedPause: 'The pool is paused, so new stakes are blocked.',
+  ExpectedPause: 'The pool is not paused.',
+  OwnableUnauthorizedAccount: 'This wallet is not the contract owner.',
   ZeroAmount: 'The amount must be greater than zero.',
   InsufficientStake: 'The amount is more than your staked balance.',
   NoRewards: 'There are no rewards to claim.',

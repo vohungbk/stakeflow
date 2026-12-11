@@ -2,7 +2,8 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 
-export type TransactionKind = 'approve' | 'stake' | 'unstake' | 'claim';
+export type TransactionKind =
+  'approve' | 'stake' | 'unstake' | 'claim' | 'approveReward' | 'fund' | 'pause' | 'unpause';
 
 export type TransactionState = {
   kind: TransactionKind;

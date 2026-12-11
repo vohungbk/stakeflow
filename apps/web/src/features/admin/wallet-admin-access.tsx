@@ -14,7 +14,8 @@ export function WalletAdminAccess() {
   if (wallet.status !== 'connected') access = { status: 'disconnected' };
   else if (wallet.network !== 'sepolia') access = { status: 'wrong-network' };
   else if (owner.status !== 'ready') access = { status: owner.status };
-  else if (isAddressEqual(owner.value, wallet.address)) access = { status: 'authorized' };
+  else if (isAddressEqual(owner.value, wallet.address))
+    access = { status: 'authorized', address: wallet.address };
   else access = { status: 'denied', address: wallet.address };
 
   return <AdminAccessView access={access} />;

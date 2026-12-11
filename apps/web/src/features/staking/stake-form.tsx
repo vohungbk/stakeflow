@@ -62,7 +62,16 @@ export function StakeForm({ account }: { account: `0x${string}` | undefined }) {
         </p>
       ) : null}
       <TransactionSteps
-        symbol={symbol}
+        approveStep={{
+          kind: 'approve',
+          title: `Approve ${symbol}`,
+          detail: 'Allow the pool to use this exact amount',
+        }}
+        actionStep={{
+          kind: 'stake',
+          title: `Stake ${symbol}`,
+          detail: 'Deposit tokens into the pool',
+        }}
         hasAmount={value !== undefined}
         approved={approved}
         transaction={transaction}

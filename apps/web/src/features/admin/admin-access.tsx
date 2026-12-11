@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/states/empty-state';
 import { ConnectWalletPrompt } from '@/features/wallet/connect-wallet-prompt';
 import { SwitchNetworkButton } from '@/features/wallet/switch-network-button';
 import { NETWORK_NAME } from '@/lib/constants';
-import { AdminPreview } from './admin-preview';
+import { AdminControls } from './admin-controls';
 
 /**
  * Presentation only. The caller compares the wallet with the on-chain owner, and the contract
@@ -15,7 +15,7 @@ export type AdminAccess =
   | { status: 'loading' }
   | { status: 'unavailable' }
   | { status: 'denied'; address: string }
-  | { status: 'authorized' };
+  | { status: 'authorized'; address: `0x${string}` };
 
 export function AdminAccessView({ access }: { access: AdminAccess }) {
   switch (access.status) {
@@ -58,6 +58,7 @@ export function AdminAccessView({ access }: { access: AdminAccess }) {
         />
       );
     case 'authorized':
-      return <AdminPreview />;
+      // The key drops the entered amount and any open dialog of the previous account.
+      return <AdminControls key={access.address} account={access.address} />;
   }
 }

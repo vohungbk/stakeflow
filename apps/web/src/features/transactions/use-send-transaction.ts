@@ -10,8 +10,12 @@ import { isUserRejection, transactionErrorMessage } from './errors';
 import { getTransaction, isBusy, setTransaction, type TransactionKind } from './store';
 
 export type TransactionRequest =
-  | { kind: 'approve' | 'stake' | 'unstake'; amount: bigint; summary: string }
-  | { kind: 'claim'; summary: string };
+  | {
+      kind: 'approve' | 'stake' | 'unstake' | 'approveReward' | 'fund';
+      amount: bigint;
+      summary: string;
+    }
+  | { kind: 'claim' | 'pause' | 'unpause'; summary: string };
 
 /** Token errors can come through the staking contract, so both sets are needed to decode them. */
 const stakingWithTokenErrors = [...stakingAbi, ...tokenAbi.filter((item) => item.type === 'error')];
@@ -33,9 +37,10 @@ async function prepare(
   const staking = { address: deployment.staking, abi: stakingWithTokenErrors };
 
   switch (request.kind) {
-    case 'approve': {
+    case 'approve':
+    case 'approveReward': {
       const call = {
-        address: deployment.stakingToken,
+        address: request.kind === 'approve' ? deployment.stakingToken : deployment.rewardToken,
         abi: tokenAbi,
         functionName: 'approve',
         args: [deployment.staking, request.amount],
@@ -50,6 +55,17 @@ async function prepare(
         functionName: request.kind,
         args: [request.amount],
       } as const;
+      await client.simulateContract({ ...call, account });
+      return () => writeContract(config, { ...call, ...from });
+    }
+    case 'fund': {
+      const call = { ...staking, functionName: 'fundRewards', args: [request.amount] } as const;
+      await client.simulateContract({ ...call, account });
+      return () => writeContract(config, { ...call, ...from });
+    }
+    case 'pause':
+    case 'unpause': {
+      const call = { ...staking, functionName: request.kind } as const;
       await client.simulateContract({ ...call, account });
       return () => writeContract(config, { ...call, ...from });
     }

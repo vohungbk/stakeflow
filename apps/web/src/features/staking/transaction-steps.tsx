@@ -1,35 +1,44 @@
 import { Badge } from '@/components/ui/badge';
-import { isBusy, type TransactionState } from '@/features/transactions/store';
+import { isBusy, type TransactionKind, type TransactionState } from '@/features/transactions/store';
 
 type Step = { label: string; variant: 'neutral' | 'info' | 'success' };
 
-function running(transaction: TransactionState | undefined, kind: 'approve' | 'stake'): boolean {
+function running(transaction: TransactionState | undefined, kind: TransactionKind): boolean {
   return transaction?.kind === kind && isBusy(transaction);
 }
 
+interface StepText {
+  kind: TransactionKind;
+  title: string;
+  detail: string;
+}
+
+/** The two wallet steps of a token deposit: approval first, then the action. */
 export function TransactionSteps({
-  symbol,
+  approveStep,
+  actionStep,
   hasAmount,
   approved,
   transaction,
 }: {
-  symbol: string;
+  approveStep: StepText;
+  actionStep: StepText;
   hasAmount: boolean;
   approved: boolean;
   transaction: TransactionState | undefined;
 }) {
-  const approval: Step = running(transaction, 'approve')
+  const approval: Step = running(transaction, approveStep.kind)
     ? { label: 'In progress', variant: 'info' }
     : approved
       ? { label: 'Approved', variant: 'success' }
       : { label: hasAmount ? 'Required' : 'Not started', variant: 'neutral' };
-  const stake: Step = running(transaction, 'stake')
+  const action: Step = running(transaction, actionStep.kind)
     ? { label: 'In progress', variant: 'info' }
     : { label: approved ? 'Ready' : 'Not started', variant: 'neutral' };
 
   const steps = [
-    { title: `Approve ${symbol}`, detail: 'Allow the pool to use this exact amount', ...approval },
-    { title: `Stake ${symbol}`, detail: 'Deposit tokens into the pool', ...stake },
+    { ...approveStep, ...approval },
+    { ...actionStep, ...action },
   ];
 
   return (

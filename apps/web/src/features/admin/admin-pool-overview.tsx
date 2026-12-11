@@ -1,7 +1,7 @@
 'use client';
 
 import { SectionCard } from '@/components/section-card';
-import { amountRead, tokenTitle } from '@/features/contracts/format-read';
+import { amountRead, rateRead, tokenTitle } from '@/features/contracts/format-read';
 import { PoolStatusBadge } from '@/features/contracts/pool-status-badge';
 import { readText } from '@/features/contracts/read';
 import { ReadsNotice } from '@/features/contracts/reads-notice';
@@ -18,6 +18,7 @@ export function AdminPoolOverview() {
       label: 'Available rewards',
       value: readText(amountRead(pool.availableRewards, pool.rewardToken)),
     },
+    { label: 'Reward rate', value: readText(rateRead(pool.rewardRate, pool.rewardToken)) },
     { label: 'Network', value: NETWORK_NAME, detail: `Testnet · Chain ID ${CHAIN_ID}` },
     { label: 'Contract owner', value: readText(pool.owner) },
   ];
