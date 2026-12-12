@@ -46,7 +46,8 @@ export function MobileNav() {
       aria-label="Main"
       className="bg-card fixed inset-x-0 bottom-0 z-40 border-t py-2 lg:hidden"
     >
-      <ul className="grid grid-cols-6">
+      {/* Columns follow their labels, because seven equal columns do not fit a phone. */}
+      <ul className="flex justify-between px-1">
         {[...NAV_ITEMS, SETTINGS_ITEM].map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
 
@@ -56,11 +57,13 @@ export function MobileNav() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-xs',
+                  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-[0.6875rem] max-[359px]:text-[0.625rem]',
                   active ? 'text-selected-foreground font-semibold' : 'text-muted-foreground',
                 )}
               >
-                <span className={cn('rounded-md px-3 py-1', active && 'bg-selected')}>
+                <span
+                  className={cn('rounded-md px-2 py-1 min-[360px]:px-3', active && 'bg-selected')}
+                >
                   <Icon className="size-5" aria-hidden />
                 </span>
                 {label}

@@ -1,6 +1,15 @@
-import { ArrowLeftRight, Layers, LayoutGrid, PieChart, Settings, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Layers,
+  LayoutGrid,
+  PieChart,
+  Repeat,
+  Settings,
+  ShieldCheck,
+} from 'lucide-react';
 
 export const NAV_ITEMS = [
+  { href: '/trade', label: 'Trade', icon: Repeat },
   { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
   { href: '/portfolio', label: 'Portfolio', icon: PieChart },
   { href: '/staking', label: 'Staking', icon: Layers },
