@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Header } from './header';
+import { MainContent } from './main-content';
 import { MobileNav, SidebarNav } from './navigation';
 import { Logo } from './logo';
 
@@ -26,9 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-col">
         <Header />
-        <main id="main" className="mx-auto w-full max-w-[75.5rem] p-4 pb-28 lg:p-10">
-          {children}
-        </main>
+        <MainContent>{children}</MainContent>
       </div>
       <MobileNav />
     </div>

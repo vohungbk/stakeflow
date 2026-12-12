@@ -235,9 +235,7 @@ function completenessOf(assets: readonly PortfolioValuationAsset[]): ValuationCo
   );
   if (missing.length === 0) return 'complete';
 
-  const hasValue = assets.some(
-    (asset) => (asset.status === 'valued' || asset.status === 'stale') && asset.rawBalance !== '0',
-  );
+  const hasValue = assets.some((asset) => asset.status === 'valued' || asset.status === 'stale');
   return hasValue ? 'partial' : 'none';
 }
 

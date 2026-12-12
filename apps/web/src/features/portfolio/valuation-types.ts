@@ -76,7 +76,7 @@ export interface ValuationCounts {
 /**
  * - `complete`: every balance that is not zero has a price.
  * - `partial`: some balance has no price or could not be read.
- * - `none`: a balance exists, and none of them has a price.
+ * - `none`: a balance exists, and no asset has a price.
  *
  * A zero balance never makes a valuation partial, because its value is zero at any price.
  */

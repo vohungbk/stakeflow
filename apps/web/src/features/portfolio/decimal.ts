@@ -67,3 +67,15 @@ export function formatUsd(value: string, maxFraction = 2): string {
   const whole = BigInt(integer).toLocaleString('en-US');
   return `$${whole}${maxFraction > 0 ? `.${shown}` : ''}`;
 }
+
+/**
+ * Share of `part` in `whole` in basis points (1 = 0.01%), cut and not rounded. Exact until the
+ * final division. Use it for display and chart geometry only.
+ */
+export function shareInBasisPoints(part: Decimal, whole: Decimal): number {
+  if (whole.coefficient === 0n) return 0;
+  const scaleDiff = BigInt(whole.scale - part.scale);
+  const numerator = part.coefficient * 10_000n * (scaleDiff > 0n ? 10n ** scaleDiff : 1n);
+  const denominator = whole.coefficient * (scaleDiff < 0n ? 10n ** -scaleDiff : 1n);
+  return Number(numerator / denominator);
+}
