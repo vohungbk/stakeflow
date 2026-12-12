@@ -15,7 +15,7 @@ export function Header() {
         </div>
         <div className="lg:order-last">
           {/* The narrowest phones keep the wallet on the logo row with smaller text. */}
-          <WalletMenu className="max-[359px]:text-xs max-[359px]:has-[>svg]:px-2" />
+          <WalletMenu className="max-[359px]:gap-1 max-[359px]:px-1.5 max-[359px]:*:aria-hidden:size-4 max-[359px]:text-xs max-[359px]:has-[>svg]:px-2" />
         </div>
         <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
           <NetworkStatus />
