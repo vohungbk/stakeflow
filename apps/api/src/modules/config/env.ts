@@ -15,7 +15,17 @@ const integer = (min: number, max: number, fallback: number) =>
 const envSchema = z
   .object({
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
-    CORS_ORIGIN: z.url().default('http://localhost:3000'),
+    // Only used to require CORS_ORIGIN in production.
+    NODE_ENV: z.string().optional(),
+    // The one web origin that may call the API. A trailing slash or path is dropped.
+    CORS_ORIGIN: blankAsUnset(
+      z
+        .url({ protocol: /^https?$/ })
+        .transform((value) => new URL(value).origin)
+        .optional(),
+    ),
+    // Reverse proxies in front of the API. Rate limits use the client address behind them.
+    TRUST_PROXY_HOPS: integer(0, 10, 0),
     // Secret. It has no default, so a missing value stops the startup.
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 
@@ -66,6 +76,10 @@ const envSchema = z
     HISTORY_INTERVAL_SECONDS: integer(60, 86_400, 3600),
     // Registration is public, so the number of tracked wallets is capped.
     HISTORY_MAX_WALLETS: integer(1, 10_000, 100),
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.CORS_ORIGIN, {
+    path: ['CORS_ORIGIN'],
+    message: 'Required when NODE_ENV is production',
   })
   .refine((env) => !env.HISTORY_ENABLED || env.SEPOLIA_RPC_URL, {
     path: ['SEPOLIA_RPC_URL'],

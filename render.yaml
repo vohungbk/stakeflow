@@ -1,0 +1,38 @@
+# Render blueprint for the API. Free plan only. Secrets are entered in the Render dashboard.
+services:
+  - type: web
+    name: stakeflow-api
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: >-
+      npx -y pnpm@11.29.0 install --frozen-lockfile --prod=false &&
+      npx -y pnpm@11.29.0 --filter "@stakeflow/api..." build &&
+      npx -y pnpm@11.29.0 --filter @stakeflow/api db:migrate:deploy
+    startCommand: cd apps/api && node dist/main.js
+    # Liveness only, so the check does not keep the database awake.
+    healthCheckPath: /health/live
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: 1
+      - key: INDEXER_ENABLED
+        value: true
+      - key: HISTORY_ENABLED
+        value: true
+      # Lower it to 10 for an Alchemy free plan key.
+      - key: INDEXER_BLOCK_RANGE
+        value: 500
+      - key: DATABASE_URL
+        sync: false
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: UNISWAP_API_KEY
+        sync: false
+      - key: COINGECKO_API_KEY
+        sync: false

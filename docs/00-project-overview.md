@@ -26,7 +26,7 @@ The MVP is not intended to:
 - Accept real funds or operate on Ethereum mainnet.
 - Provide investment advice or guarantee returns.
 - Support arbitrary user-created pools or multiple chains.
-- Provide token swaps, lending, borrowing, leverage, NFT staking, or governance.
+- Provide its own DEX or AMM, lending, borrowing, leverage, NFT staking, or governance. Token swaps use the Uniswap API on Sepolia.
 - Claim to be audited or production-ready for real assets.
 - Custody user private keys or execute transactions on behalf of users.
 

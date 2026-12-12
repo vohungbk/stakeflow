@@ -1,8 +1,10 @@
 # StakeFlow
 
-Non-custodial ERC-20 staking dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no audit.
+Non-custodial staking, portfolio and token swap dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no mainnet, no audit.
 
-Current state: M3 technical foundation is complete. In M4, contract tests (M4.2) and wallet connection (M4.4) are implemented, and the contracts are deployed on Sepolia (M4.3). The web app does not read or write contracts yet. Plan and status: [M4 roadmap](docs/roadmap/M4-integration-product-implementation.md).
+Current state: contracts deployed and verified on Sepolia, staking, portfolio, swaps and transaction history implemented. The public deployment is configured but not yet live, see [Deployment](#deployment).
+
+**Demo walkthrough:** connect a wallet on Sepolia, get test tokens (call `mint` on the [staking token](https://sepolia.etherscan.io/address/0x35e130D85A3db791924D901c9bD2da2255dAaa36#writeContract), at most 1,000 per call, gas needs Sepolia ETH), stake and claim on Staking, view holdings on Portfolio, swap on Trade (depends on Sepolia liquidity), and follow each transaction on Transactions.
 
 ## Requirements
 
@@ -22,7 +24,7 @@ pnpm install
 
 `pnpm -v` must print `11.29.0` inside the repository. If it prints another version, a global pnpm comes first in your `PATH`. Use `corepack pnpm` instead, or remove the global one.
 
-Local development needs only a PostgreSQL connection string for the API. No RPC URL, wallet key or API key is needed. An RPC URL for the web app is optional. Those are for Sepolia only, see [packages/contracts/README.md](packages/contracts/README.md#environment-variables).
+Local development needs only a PostgreSQL connection string for the API. The indexer and history need a Sepolia RPC URL, and swaps need a Uniswap API key. No wallet key is needed. Those are for Sepolia only, see [packages/contracts/README.md](packages/contracts/README.md#environment-variables).
 
 ## Database
 
@@ -74,10 +76,10 @@ Contract commands, ABI export, local deployment and Sepolia deployment: [package
 
 To run one app: `pnpm --filter @stakeflow/web dev` or `pnpm --filter @stakeflow/api dev`. To build one package, replace `dev` with `build`. The contracts package name is `@stakeflow/contracts`.
 
-| App | URL                   | What it does now                                                     |
-| --- | --------------------- | -------------------------------------------------------------------- |
-| web | http://localhost:3000 | Wallet connection. Pages show placeholders. No contract or API calls |
-| api | http://localhost:3001 | Health endpoints and the event indexer (off by default)              |
+| App | URL                   | What it does                                     |
+| --- | --------------------- | ------------------------------------------------ |
+| web | http://localhost:3000 | Staking, portfolio, swap, history and admin      |
+| api | http://localhost:3001 | Health, indexer, history, market, swap endpoints |
 
 If port 3000 is busy, Next.js picks another port and prints it. The API does not: set `PORT` in `apps/api/.env`, and set `CORS_ORIGIN` to the web URL.
 
@@ -85,16 +87,19 @@ If port 3000 is busy, Next.js picks another port and prints it. The API does not
 
 The API reads `apps/api/.env`. The web app reads `apps/web/.env.local`, which is optional (copy `apps/web/.env.example`).
 
-| Variable                      | App | Default                              | Secret |
-| ----------------------------- | --- | ------------------------------------ | ------ |
-| `DATABASE_URL`                | api | None. The API needs it               | Yes    |
-| `PORT`                        | api | `3001`                               | No     |
-| `CORS_ORIGIN`                 | api | `http://localhost:3000`              | No     |
-| `INDEXER_ENABLED`             | api | `false`                              | No     |
-| `SEPOLIA_RPC_URL`             | api | None. Needed when the indexer is on  | Yes    |
-| `INDEXER_*` (other)           | api | See `apps/api/.env.example`          | No     |
-| `NEXT_PUBLIC_API_URL`         | web | `http://localhost:3001`              | No     |
-| `NEXT_PUBLIC_SEPOLIA_RPC_URL` | web | Public RPC of Viem's `sepolia` chain | No     |
+| Variable                                      | App | Default                              | Secret | In production           |
+| --------------------------------------------- | --- | ------------------------------------ | ------ | ----------------------- |
+| `DATABASE_URL`                                | api | None. The API needs it               | Yes    | Render                  |
+| `SEPOLIA_RPC_URL`                             | api | None. Needed by indexer and history  | Yes    | Render                  |
+| `UNISWAP_API_KEY`                             | api | None. Swaps are unavailable          | Yes    | Render                  |
+| `COINGECKO_API_KEY`                           | api | None. Lower rate limit               | Yes    | Render, optional        |
+| `CORS_ORIGIN`                                 | api | `http://localhost:3000`              | No     | Render, required        |
+| `TRUST_PROXY_HOPS`                            | api | `0`                                  | No     | `render.yaml`           |
+| `INDEXER_ENABLED`, `HISTORY_ENABLED`          | api | `false`                              | No     | `render.yaml`           |
+| `PORT`                                        | api | `3001`                               | No     | Set by Render           |
+| `INDEXER_*`, `HISTORY_*`, `MARKET_*` (others) | api | See `apps/api/.env.example`          | No     | Only if changed         |
+| `NEXT_PUBLIC_API_URL`                         | web | `http://localhost:3001`              | No     | Vercel, required        |
+| `NEXT_PUBLIC_SEPOLIA_RPC_URL`                 | web | Public RPC of Viem's `sepolia` chain | No     | Vercel, keyless RPC URL |
 
 `NEXT_PUBLIC_SEPOLIA_RPC_URL` is visible in the browser and fixed at build time. Security risk: a key inside this URL can be copied. Use a separate key, restricted by origin, and never a server key. The public RPC is for development only.
 
@@ -106,7 +111,7 @@ Configuration is in `apps/web/src/lib/wagmi.ts`: Wagmi with Viem, Ethereum Sepol
 - On a phone, open the app in the browser of a wallet app.
 - On another network the app shows "Wrong network" and a switch action. It never switches without a click. If a wallet cannot switch, select Sepolia inside the wallet.
 - Disconnect ends the session in the app. Some wallets still list the site as connected until you remove it in the wallet.
-- A connected wallet is not treated as an admin. Admin access stays unavailable until the contract owner is read on chain.
+- A connected wallet is not treated as an admin. Admin controls appear only for the on-chain `owner()`.
 
 Manual check, with a browser wallet such as MetaMask:
 
@@ -133,7 +138,6 @@ Rules:
 - Each app owns its own `.env` file. Add a variable to `.env.example` and to the validation schema (`apps/api/src/modules/config/env.ts`) in the same change.
 - Invalid values stop the API at startup.
 - Never commit `.env` files, private keys or real credentials.
-- Planned variables for later milestones are listed in `docs/architecture/security-architecture.md`.
 
 ## Structure and ownership
 
@@ -160,15 +164,87 @@ Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
 | `chain/`                         | The only RPC client (Viem)                 |
 | `indexer/`                       | Sepolia event indexer. See its `README.md` |
 | `transactions/`                  | History API. See its `README.md`           |
+| `market/`                        | Price API. See its `README.md`             |
+| `portfolio/`                     | History snapshots. See its `README.md`     |
+| `swap/`                          | Swap quotes. See its `README.md`           |
 
 ## Web app layout
 
-| Path in `apps/web/src`                     | Content                                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| `app/`                                     | Routes: `/dashboard`, `/staking`, `/transactions`, `/admin`, `/settings` |
-| `components/ui/`                           | shadcn/ui components                                                     |
-| `components/layout/`, `components/states/` | App shell and shared states                                              |
-| `features/`                                | wallet, pool, position, staking, history, admin                          |
-| `lib/`                                     | Constants and utilities                                                  |
+| Path in `apps/web/src`                     | Content                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `app/`                                     | Routes: `/trade`, `/dashboard`, `/portfolio`, `/staking`, `/transactions`, `/admin`, `/settings` |
+| `components/ui/`                           | shadcn/ui components                                                                             |
+| `components/layout/`, `components/states/` | App shell and shared states                                                                      |
+| `features/`                                | wallet, pool, position, staking, portfolio, swap, history, admin                                 |
+| `lib/`                                     | Constants and utilities                                                                          |
 
 Design tokens are in `app/globals.css`. The theme is dark only. The first build downloads the Inter font from Google Fonts.
+
+## Deployment
+
+Target: free plans only. Not yet deployed, so there are no public URLs.
+
+| Part     | Host                                                                  | Public URL       |
+| -------- | --------------------------------------------------------------------- | ---------------- |
+| Web      | Vercel Hobby, root directory `apps/web` (`apps/web/vercel.json`)      | Not deployed yet |
+| API      | Render free web service (`render.yaml`), with indexer and history     | Not deployed yet |
+| Database | Neon Free PostgreSQL                                                  | Not public       |
+| Chain    | Ethereum Sepolia, chain ID 11155111. Browser and API each use one RPC | -                |
+
+Browser -> Vercel (pages). Browser -> Render (API) -> Neon, Sepolia RPC, Uniswap, CoinGecko. Wallet -> Sepolia: every transaction is signed in the wallet. The API holds no key and signs nothing.
+
+Contract addresses and explorer links: [packages/contracts/README.md](packages/contracts/README.md#sepolia-deployment). All three are verified on Etherscan, and their runtime bytecode matches the recorded build (checked 2026-12-12).
+
+### First deployment
+
+1. Push `main`. Render and Vercel build from GitHub.
+2. **Neon:** create a project. Copy the **direct** connection string (connection pooling off), with `sslmode=require`. The pooled one rejects the `timezone` startup option of the history module.
+3. **Render:** New > Blueprint, select the repository. Enter `DATABASE_URL`, `SEPOLIA_RPC_URL`, `UNISWAP_API_KEY`, `COINGECKO_API_KEY` and `CORS_ORIGIN` (the Vercel URL, set it after step 4 if unknown). With an Alchemy free key set `INDEXER_BLOCK_RANGE` to `10`, or use a keyless RPC such as `https://ethereum-sepolia-rpc.publicnode.com` with `500`.
+4. **Vercel:** import the repository, root directory `apps/web`, Node.js 24.x. Set `NEXT_PUBLIC_API_URL` (the Render URL) and `NEXT_PUBLIC_SEPOLIA_RPC_URL` (a keyless RPC). Deploy.
+5. Set `CORS_ORIGIN` on Render to the exact Vercel production URL and redeploy.
+
+The Render build runs `prisma migrate deploy` before the new version starts, so keep migrations backward compatible. Redeploy: push to `main`. A changed `NEXT_PUBLIC_` value needs a new Vercel build. Roll back with the previous deploy in each dashboard. Migrations are not rolled back.
+
+### Checks after a deployment
+
+| Check                       | Expected                                               |
+| --------------------------- | ------------------------------------------------------ |
+| `GET <api>/health/live`     | `{"status":"ok"}`                                      |
+| `GET <api>/health/ready`    | `"database":"up"`                                      |
+| `GET <api>/health/indexer`  | `"state":"synced"` after the backfill                  |
+| Web dashboard               | Pool values load, no CORS error in the browser console |
+| Restart the Render service  | The indexer continues from its checkpoint              |
+| 121 API reads in one minute | 429 for that client only, not for a second network     |
+
+If a second network also gets 429, `TRUST_PROXY_HOPS` is too low for the proxy chain. Raise it by one.
+
+### Indexer startup and recovery
+
+It checks the chain ID, then continues from the checkpoint in PostgreSQL, or from the deployment block on an empty database. Writes are idempotent. RPC failures are retried with a backoff of at most 60 seconds and a smaller block range. A changed finalized block halts it and `/health/indexer` answers 503, see `apps/api/src/modules/indexer/README.md`.
+
+### Free plan limits
+
+Checked 2026-12-12 from provider pages and third-party summaries. Confirm on the pricing pages.
+
+- **Render:** the service sleeps after 15 minutes without requests, and the next one waits about a minute. 750 instance hours per month, no persistent disk, limited bandwidth.
+- **Sleep stops background work:** the indexer and history pause, then the indexer catches up. History has gaps. Pending quotes are lost on restart.
+- **Neon:** 100 compute hours per month, scale to zero after 5 minutes. The running indexer keeps the database awake, so **do not add a keep-alive ping**: an always-on API would use about 180 hours and suspend the database.
+- **Vercel Hobby:** non-commercial use only.
+- **RPC:** the Alchemy free plan limits `eth_getLogs` to 10 blocks. Public RPCs have no uptime guarantee.
+- **CoinGecko and Uniswap:** rate limited. A missing price or route is shown as unavailable.
+- **Database access:** Neon has a public endpoint, protected by password and TLS only.
+
+### Rotating credentials
+
+Create the new value, save it in the Render dashboard (the service redeploys), check the health endpoints, then delete the old one. Database: reset the role password in Neon. RPC, Uniswap, CoinGecko: create a new key in the provider dashboard. Change a key at once if it appears in a log, a commit or a chat.
+
+### Troubleshooting
+
+| Symptom                                     | Cause and fix                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| API exits with `Invalid environment ...`    | The named variable is missing or malformed                                      |
+| Web shows "API cannot be reached"           | API asleep (wait a minute), or `CORS_ORIGIN` differs from the web URL           |
+| `/health/ready` returns 503                 | Wrong `DATABASE_URL`, or the Neon compute quota is used up                      |
+| Indexer stays in `error`                    | RPC down, over quota, or block range too large. Set `INDEXER_BLOCK_RANGE` to 10 |
+| Swaps "not set up on the server"            | `UNISWAP_API_KEY` is missing or rejected                                        |
+| Vercel build stops on `NEXT_PUBLIC_API_URL` | Set it in the Vercel project, then redeploy                                     |

@@ -9,9 +9,16 @@ import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
+const description =
+  'Non-custodial staking, portfolio and token swaps on the Ethereum Sepolia testnet. Test tokens only.';
+
+// On Vercel, Next.js resolves the image URL against the production domain.
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
-  description: 'Non-custodial ERC-20 staking demo on Ethereum Sepolia testnet',
+  description,
+  applicationName: APP_NAME,
+  openGraph: { type: 'website', siteName: APP_NAME, title: APP_NAME, description },
+  twitter: { card: 'summary_large_image', title: APP_NAME, description },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

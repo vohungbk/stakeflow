@@ -34,7 +34,7 @@ export function RecentSwaps() {
           <TableBody>
             <TableRow>
               <TableCell colSpan={4} className="text-muted-foreground py-6 text-center">
-                Swap history is not available yet.
+                Your swaps are listed in the transaction history.
               </TableCell>
             </TableRow>
           </TableBody>

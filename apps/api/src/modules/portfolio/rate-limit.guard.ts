@@ -12,8 +12,8 @@ const MAX_REQUESTS = 10;
 const MAX_CLIENTS = 10_000;
 
 /**
- * Fixed window per client address, in memory. Behind a reverse proxy every client shares the proxy
- * address, so limit at the proxy there.
+ * Fixed window per client address, in memory. Behind a reverse proxy set TRUST_PROXY_HOPS, or
+ * every client shares the proxy address.
  */
 @Injectable()
 export class RateLimitGuard implements CanActivate {

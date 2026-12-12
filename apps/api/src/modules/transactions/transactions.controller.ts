@@ -22,6 +22,7 @@ import {
 } from '@stakeflow/shared';
 import type { z } from 'zod';
 import { SwapIndexerService } from '../indexer/swap-indexer.service.js';
+import { ReadRateLimitGuard } from '../portfolio/read-rate-limit.guard.js';
 import { SwapRateLimitGuard } from '../swap/swap-rate-limit.guard.js';
 import { ApiExceptionFilter } from './api-exception.filter.js';
 import { TransactionsService } from './transactions.service.js';
@@ -29,6 +30,7 @@ import { TransactionsService } from './transactions.service.js';
 /** Public. The only write is a swap hash, which is checked on-chain. See README.md. */
 @Controller('api/v1/transactions')
 @UseFilters(ApiExceptionFilter)
+@UseGuards(ReadRateLimitGuard)
 export class TransactionsController {
   constructor(
     private readonly transactions: TransactionsService,

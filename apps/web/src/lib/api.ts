@@ -51,7 +51,8 @@ async function request<T extends z.ZodType>(
   init: RequestInit,
   signal?: AbortSignal,
 ): Promise<z.output<T>> {
-  const timeout = AbortSignal.timeout(10_000);
+  // A free-tier API that was asleep needs about a minute to answer the first request.
+  const timeout = AbortSignal.timeout(45_000);
   let response: Response;
 
   try {

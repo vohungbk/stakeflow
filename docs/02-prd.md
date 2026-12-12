@@ -212,7 +212,7 @@ The MVP is accepted when:
 - Mainnet or real-asset deployment.
 - Multiple chains or pools.
 - User-created pools.
-- Token swaps, DEX, lending, borrowing, leverage, NFT staking.
+- An own DEX or AMM, lending, borrowing, leverage, NFT staking. Token swaps through the Uniswap API on Sepolia were added after the MVP.
 - Fiat on/off ramps.
 - Custodial wallets.
 - Social login.

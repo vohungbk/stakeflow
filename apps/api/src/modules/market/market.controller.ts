@@ -1,15 +1,25 @@
-import { BadRequestException, Controller, Get, Header, Query, UseFilters } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Header,
+  Query,
+  UseFilters,
+  UseGuards,
+} from '@nestjs/common';
 import {
   marketPricesQuerySchema,
   type ApiError,
   type MarketPricesResponse,
 } from '@stakeflow/shared';
+import { ReadRateLimitGuard } from '../portfolio/read-rate-limit.guard.js';
 import { ApiExceptionFilter } from '../transactions/api-exception.filter.js';
 import { MarketService } from './market.service.js';
 
 /** Public and read only. See README.md in this folder. */
 @Controller('api/v1/market')
 @UseFilters(ApiExceptionFilter)
+@UseGuards(ReadRateLimitGuard)
 export class MarketController {
   constructor(private readonly market: MarketService) {}
 

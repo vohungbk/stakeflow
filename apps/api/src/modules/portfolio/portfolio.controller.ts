@@ -21,10 +21,12 @@ import type { z } from 'zod';
 import { ApiExceptionFilter } from '../transactions/api-exception.filter.js';
 import { PortfolioHistoryService } from './portfolio-history.service.js';
 import { RateLimitGuard } from './rate-limit.guard.js';
+import { ReadRateLimitGuard } from './read-rate-limit.guard.js';
 
 /** Public. The only write is a wallet registration. See README.md in this folder. */
 @Controller('api/v1/portfolio')
 @UseFilters(ApiExceptionFilter)
+@UseGuards(ReadRateLimitGuard)
 export class PortfolioController {
   constructor(private readonly portfolio: PortfolioHistoryService) {}
 
