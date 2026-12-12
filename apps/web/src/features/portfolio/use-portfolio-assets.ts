@@ -123,6 +123,8 @@ export function usePortfolioAssets() {
   return {
     state,
     chainId: target?.chainId,
+    /** Checksummed address of the wallet that was read. */
+    walletAddress: target?.account,
     /** One result per supported asset of the wallet chain. Empty without a usable wallet. */
     items,
     /** Assets that were read successfully. */

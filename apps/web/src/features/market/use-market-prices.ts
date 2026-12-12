@@ -17,12 +17,16 @@ function retry(failureCount: number, error: Error): boolean {
  * Prices of registered assets, in one request. There is no polling and no placeholder data.
  * Read `status` of each price: `unavailable` is a missing listing, never a zero price.
  */
-export function useMarketPrices(params: MarketPricesParams = {}) {
+export function useMarketPrices(
+  params: MarketPricesParams = {},
+  options: { enabled?: boolean } = {},
+) {
   const assets = params.assets ? [...params.assets].sort() : undefined;
 
   const query = useQuery({
     queryKey: ['market-prices', 'USD', params.chainId, assets],
     queryFn: ({ signal }) => fetchMarketPrices({ ...params, assets }, signal),
+    enabled: options.enabled ?? true,
     staleTime: STALE_TIME,
     retry,
   });
@@ -35,7 +39,8 @@ export function useMarketPrices(params: MarketPricesParams = {}) {
     /** By asset ID. Empty while loading or after an error. */
     prices,
     attribution: query.data?.meta.attribution,
-    isLoading: query.isPending,
+    /** True only while the first answer is awaited. A disabled query is not loading. */
+    isLoading: query.isPending && query.fetchStatus !== 'idle',
     /** The request failed. Individual assets with no price are not an error. */
     isError: query.isError,
     isFetching: query.isFetching,
