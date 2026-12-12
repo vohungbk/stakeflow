@@ -7,7 +7,7 @@ import type { IndexerCheckpoint, Prisma } from '../../generated/prisma/client.js
 
 /**
  * Persistence of events and checkpoint, scoped to one chain and contract. This module is the only
- * writer of both tables. Every change that touches both runs in one database transaction.
+ * writer of both tables. Swaps found in the same block range are stored with them. Every change that touches both runs in one database transaction.
  */
 @Injectable()
 export class IndexerStoreService {
@@ -33,12 +33,15 @@ export class IndexerStoreService {
   async saveBatch(
     rows: Prisma.IndexedEventCreateManyInput[],
     endBlock: BlockHeader,
+    swaps: Prisma.SwapTransactionCreateManyInput[],
   ): Promise<number> {
     const position = { blockNumber: endBlock.number, blockHash: endBlock.hash };
 
     const [inserted] = await this.prisma.$transaction([
       // The unique key on chain, transaction hash and log index drops repeated events.
       this.prisma.indexedEvent.createMany({ data: rows, skipDuplicates: true }),
+      // Unique on chain and hash, so a swap the app already registered stays one row.
+      this.prisma.swapTransaction.createMany({ data: swaps, skipDuplicates: true }),
       this.prisma.indexerCheckpoint.upsert({
         where: { chainId_contractAddress: this.scope },
         create: { ...this.scope, ...position },

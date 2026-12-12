@@ -1,29 +1,41 @@
 # Transactions module
 
-Public, read-only history over the events the indexer stored. Sepolia and the configured staking contract only. Schemas and types: `@stakeflow/shared` (`packages/shared`). Build it first with `pnpm build`.
+Public history over the staking events and swaps the indexer stored. Sepolia only. Schemas and types: `@stakeflow/shared` (`packages/shared`). Build it first with `pnpm build`.
 
 ## Endpoints
 
-| Method and path                  | Result                                    |
-| -------------------------------- | ----------------------------------------- |
-| `GET /api/v1/transactions`       | Transactions of one wallet, newest first  |
-| `GET /api/v1/transactions/:hash` | One transaction with all supported events |
+| Method and path                   | Result                                    |
+| --------------------------------- | ----------------------------------------- |
+| `GET /api/v1/transactions`        | Transactions of one wallet, newest first  |
+| `GET /api/v1/transactions/:hash`  | One transaction with all supported events |
+| `POST /api/v1/transactions/swaps` | Register a submitted swap                 |
+
+The `POST` body is `{ chainId, hash, wallet, tokenOut }`. It is idempotent. Errors: 404 `TRANSACTION_NOT_FOUND` (retry), 422 `NOT_A_SWAP`, 503 `CHAIN_UNAVAILABLE`.
 
 Indexer progress and delay: `GET /health/indexer`.
 
 ## List parameters
 
-| Name        | Required | Rule                                                                      |
-| ----------- | -------- | ------------------------------------------------------------------------- |
-| `wallet`    | Yes      | Address. Lower case, or mixed case with a valid checksum                  |
-| `page`      | No       | Whole number, 1 to 10000. Default 1                                       |
-| `limit`     | No       | Whole number, 1 to 100. Default 20                                        |
-| `type`      | No       | `stake`, `unstake`, `claim_rewards`, `fund_rewards`, `pause` or `unpause` |
-| `status`    | No       | `confirmed` or `finalized`                                                |
-| `fromBlock` | No       | Whole number, inclusive                                                   |
-| `toBlock`   | No       | Whole number, inclusive. Not lower than `fromBlock`                       |
+| Name        | Required | Rule                                                                              |
+| ----------- | -------- | --------------------------------------------------------------------------------- |
+| `wallet`    | Yes      | Address. Lower case, or mixed case with a valid checksum                          |
+| `page`      | No       | Whole number, 1 to 10000. Default 1                                               |
+| `limit`     | No       | Whole number, 1 to 100. Default 20                                                |
+| `category`  | No       | `staking` (default), `trading` or `all`                                           |
+| `type`      | No       | `stake`, `unstake`, `claim_rewards`, `fund_rewards`, `pause`, `unpause` or `swap` |
+| `status`    | No       | `pending`, `confirmed`, `finalized`, `failed` or `success`                        |
+| `token`     | No       | Registry asset ID                                                                 |
+| `search`    | No       | Token symbol, or a hash from its start                                            |
+| `since`     | No       | ISO 8601 time, inclusive                                                          |
+| `chainId`   | No       | `11155111` only                                                                   |
+| `fromBlock` | No       | Whole number, inclusive                                                           |
+| `toBlock`   | No       | Whole number, inclusive. Not lower than `fromBlock`                               |
 
 Unknown or repeated parameters are rejected. A client cannot choose a contract or chain.
+
+The list also returns `summary`: `total`, `successful` and `pending` of all activity of the wallet.
+
+A swap has `type: "swap"`, empty `events` and a `swap` object with the assets, amounts in base units, fee in wei, `from` and `to`. While pending, `blockNumber` is `null` and `blockTimestamp` is the submission time.
 
 ## Transaction types
 
@@ -43,7 +55,7 @@ Unknown or repeated parameters are rejected. A client cannot choose a contract o
 
 - `amount` is raw token units as a decimal string, or `null`. The API holds no decimals or symbol. Read them from the token contract.
 - `blockNumber` is a decimal string. `blockTimestamp` is ISO 8601 UTC.
-- `status`: `confirmed` is at least `INDEXER_CONFIRMATIONS` blocks deep. `finalized` is at or below the finalized block. Pending and reverted transactions are never listed.
+- `status`: `confirmed` is at least `INDEXER_CONFIRMATIONS` blocks deep. `finalized` is at or below the finalized block. `pending` and `failed` exist for swaps only.
 - `type` and `walletAddress` of a transaction come from its first event, or from its first event of the requested `type`.
 - `events` holds, in log order, the events of the requested wallet (list) or of every wallet (detail).
 - Addresses and hashes are lower case.

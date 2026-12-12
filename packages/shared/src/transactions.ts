@@ -1,4 +1,5 @@
 import { isAddress } from 'viem';
+import { sepolia } from 'viem/chains';
 import { z } from 'zod';
 
 export const DEFAULT_PAGE_SIZE = 20;
@@ -13,13 +14,22 @@ export const transactionTypeSchema = z.enum([
   'fund_rewards',
   'pause',
   'unpause',
+  'swap',
 ]);
 
 /**
- * Finality of the block. Only successful transactions are indexed, because reverted ones emit
- * no events.
+ * `confirmed` and `finalized` are successful transactions, by the finality of their block.
+ * Only swaps can be `pending` or `failed`: a reverted staking call emits no event to index.
  */
-export const transactionStatusSchema = z.enum(['confirmed', 'finalized']);
+export const transactionStatusSchema = z.enum(['confirmed', 'finalized', 'pending', 'failed']);
+
+/** `success` filters for confirmed and finalized together. */
+export const transactionStatusFilterSchema = z.enum([
+  ...transactionStatusSchema.options,
+  'success',
+]);
+
+export const transactionCategorySchema = z.enum(['all', 'staking', 'trading']);
 
 /** Which pool token an amount is in. */
 export const tokenRoleSchema = z.enum(['staking', 'reward']);
@@ -50,7 +60,26 @@ export const transactionListQuerySchema = z
     page: integer(1, MAX_PAGE).default(1),
     limit: integer(1, MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
     type: transactionTypeSchema.optional(),
-    status: transactionStatusSchema.optional(),
+    status: transactionStatusFilterSchema.optional(),
+    /** Staking only unless asked for, so consumers from before swaps are not changed. */
+    category: transactionCategorySchema.default('staking'),
+    chainId: integer(sepolia.id, sepolia.id).optional(),
+    /** A registry asset ID. */
+    token: z
+      .string()
+      .regex(/^\d+:(native|0x[0-9a-fA-F]{40})$/, 'Invalid asset identifier')
+      .transform((value) => value.toLowerCase())
+      .optional(),
+    /** A token symbol, or a transaction hash from its start. */
+    search: z
+      .string()
+      .trim()
+      .min(1)
+      .max(66)
+      .regex(/^[0-9a-zA-Z]+$/, 'Letters and digits only')
+      .optional(),
+    /** ISO 8601. Only transactions at or after this time. */
+    since: z.iso.datetime().optional(),
     fromBlock: blockNumber.optional(),
     toBlock: blockNumber.optional(),
   })
@@ -71,19 +100,39 @@ export const transactionEventSchema = z.object({
   token: tokenRoleSchema.nullable(),
 });
 
+const swapAssetSchema = z.object({
+  assetId: z.string(),
+  symbol: z.string(),
+  decimals: z.number(),
+});
+
+export const swapDetailsSchema = z.object({
+  tokenIn: swapAssetSchema,
+  /** Null while it is not known. */
+  tokenOut: swapAssetSchema.nullable(),
+  /** Base units as decimal strings. The output is null until the swap succeeded. */
+  amountIn: z.string().nullable(),
+  amountOut: z.string().nullable(),
+  /** Network fee in wei. */
+  fee: z.string().nullable(),
+  from: z.string(),
+  to: z.string(),
+});
+
 export const transactionSchema = z.object({
   hash: z.string(),
   type: transactionTypeSchema,
   walletAddress: z.string().nullable(),
-  /** Decimal string. */
-  blockNumber: z.string(),
-  /** ISO 8601, UTC. */
+  /** Decimal string. Null while pending. */
+  blockNumber: z.string().nullable(),
+  /** ISO 8601, UTC. The submission time while pending. */
   blockTimestamp: z.string(),
   transactionIndex: z.number(),
   status: transactionStatusSchema,
   contractAddress: z.string(),
-  /** In log order. */
+  /** In log order. Empty for a swap. */
   events: z.array(transactionEventSchema),
+  swap: swapDetailsSchema.optional(),
 });
 
 export const paginationSchema = z.object({
@@ -98,10 +147,28 @@ export const paginationSchema = z.object({
 export const transactionListResponseSchema = z.object({
   data: z.array(transactionSchema),
   pagination: paginationSchema,
+  /** Counts of all activity of the wallet, whatever the filters are. */
+  summary: z.object({ total: z.number(), successful: z.number(), pending: z.number() }).optional(),
 });
 
 export const transactionDetailResponseSchema = z.object({ data: transactionSchema });
 
+/** A swap the app submitted. Only the hash is trusted after it is checked on-chain. */
+export const swapRegistrationSchema = z.strictObject({
+  chainId: z.literal(sepolia.id),
+  hash: transactionHashSchema,
+  wallet: walletAddressSchema,
+  /** The reviewed output asset. Used only while the logs cannot tell. */
+  tokenOut: z
+    .string()
+    .regex(/^\d+:(native|0x[0-9a-fA-F]{40})$/)
+    .transform((value) => value.toLowerCase()),
+});
+
+export type TransactionCategory = z.infer<typeof transactionCategorySchema>;
+export type TransactionStatusFilter = z.infer<typeof transactionStatusFilterSchema>;
+export type SwapDetails = z.infer<typeof swapDetailsSchema>;
+export type SwapRegistration = z.output<typeof swapRegistrationSchema>;
 export type TransactionType = z.infer<typeof transactionTypeSchema>;
 export type TransactionStatus = z.infer<typeof transactionStatusSchema>;
 export type TokenRole = z.infer<typeof tokenRoleSchema>;

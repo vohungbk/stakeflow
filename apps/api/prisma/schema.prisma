@@ -140,3 +140,45 @@ model PortfolioSnapshotAsset {
   @@id([snapshotId, assetId])
   @@map("portfolio_snapshot_assets")
 }
+
+enum SwapStatus {
+  pending
+  confirmed
+  failed
+
+  @@map("swap_status")
+}
+
+// One swap per transaction. Part of the same history as `indexed_events`, but a swap has no
+// contract event of its own and can be pending or reverted, so it has its own lifecycle.
+// Every row was verified against a transaction the RPC knows.
+model SwapTransaction {
+  id               BigInt     @id @default(autoincrement())
+  chainId          Int        @map("chain_id")
+  transactionHash  String     @map("transaction_hash") @db.VarChar(66)
+  walletAddress    String     @map("wallet_address") @db.VarChar(42)
+  fromAddress      String     @map("from_address") @db.VarChar(42)
+  toAddress        String     @map("to_address") @db.VarChar(42)
+  // Registry asset IDs. Empty when the chain data does not tell.
+  tokenIn          String     @map("token_in")
+  tokenOut         String?    @map("token_out")
+  // uint256, smallest unit. The output is only set from the logs of a successful receipt.
+  amountIn         Decimal?   @map("amount_in") @db.Decimal(78, 0)
+  amountOut        Decimal?   @map("amount_out") @db.Decimal(78, 0)
+  // Gas used times gas price, in wei.
+  fee              Decimal?   @db.Decimal(78, 0)
+  status           SwapStatus @default(pending)
+  finalized        Boolean    @default(false)
+  nonce            Int
+  blockNumber      BigInt?    @map("block_number")
+  blockHash        String?    @map("block_hash") @db.VarChar(66)
+  blockTime        DateTime?  @map("block_time") @db.Timestamptz(3)
+  transactionIndex Int?       @map("transaction_index")
+  submittedAt      DateTime   @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  checkedAt        DateTime   @default(now()) @map("checked_at") @db.Timestamptz(3)
+
+  @@unique([chainId, transactionHash])
+  @@index([chainId, walletAddress, blockNumber])
+  @@index([chainId, finalized, checkedAt])
+  @@map("swap_transactions")
+}

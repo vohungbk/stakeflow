@@ -16,6 +16,13 @@ const EVENTS: Record<StakingLog['eventName'], { type: TransactionType; token: To
     Unpaused: { type: 'unpause', token: null },
   };
 
+/** Contract events that move one pool token. */
+export function eventNamesOfToken(token: TokenRole): string[] {
+  return Object.entries(EVENTS)
+    .filter(([, event]) => event.token === token)
+    .map(([name]) => name);
+}
+
 /** Stored event names of one type, or of every supported type. */
 export function eventNames(type?: TransactionType): string[] {
   return Object.entries(EVENTS)

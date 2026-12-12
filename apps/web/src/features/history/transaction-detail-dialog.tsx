@@ -1,8 +1,9 @@
 'use client';
 
 import type { Transaction } from '@stakeflow/shared';
-import { ArrowUpRight, SearchX } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ArrowUpRight, Copy, SearchX } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { formatEther } from 'viem';
 import { EmptyState } from '@/components/states/empty-state';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +18,7 @@ import { ApiRequestError } from '@/lib/api';
 import { NETWORK_NAME } from '@/lib/constants';
 import { explorerTxUrl } from '@/lib/explorer';
 import { StatusBadge, TypeLabel } from './badges';
-import { eventAmount, formatTimestamp, TYPES, type Tokens } from './presentation';
+import { eventAmount, formatTimestamp, swapAmount, TYPES, type Tokens } from './presentation';
 import { useTransactionDetail } from './queries';
 import { RequestError } from './request-error';
 
@@ -30,10 +31,83 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+export function CopyHash({ hash }: { hash: string }) {
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <Button
+      variant="link"
+      size="xs"
+      className="text-info"
+      onClick={() => void navigator.clipboard.writeText(hash).then(() => setCopied(true))}
+    >
+      <Copy aria-hidden />
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+    </Button>
+  );
+}
+
+function SwapDetail({ transaction }: { transaction: Transaction }) {
+  const { swap, status } = transaction;
+  if (!swap) return null;
+
+  const side = (amount: string | null, asset: typeof swap.tokenOut) => {
+    const value = swapAmount(amount, asset, asset?.decimals);
+    if (!asset) return '—';
+    return `${value ?? '—'} ${asset.symbol}`;
+  };
+
+  return (
+    <>
+      <dl className="divide-y border-y text-sm">
+        <Field label="Type">
+          <span className="inline-flex">
+            <TypeLabel type={transaction.type} />
+          </span>
+        </Field>
+        <Field label="Status">
+          <StatusBadge status={status} />
+        </Field>
+        <Field label="Transaction hash">
+          <span className="font-mono">{transaction.hash}</span>
+          <CopyHash hash={transaction.hash} />
+        </Field>
+        <Field label="From">
+          <span className="font-mono">{swap.from}</span>
+        </Field>
+        <Field label="To">
+          <span className="font-mono">{swap.to}</span>
+        </Field>
+        <Field label="You paid">{side(swap.amountIn, swap.tokenIn)}</Field>
+        <Field label="You received">{side(swap.amountOut, swap.tokenOut)}</Field>
+        <Field label="Network fee">
+          {swap.fee === null ? '—' : `${formatEther(BigInt(swap.fee))} ETH`}
+        </Field>
+        <Field label={status === 'pending' ? 'Submitted' : 'Date'}>
+          {formatTimestamp(transaction.blockTimestamp)}
+        </Field>
+        <Field label="Block">{transaction.blockNumber ?? 'Not confirmed yet'}</Field>
+      </dl>
+      {status === 'failed' ? (
+        <p role="note" className="bg-destructive-surface text-destructive rounded-md p-3 text-sm">
+          The transaction reverted on-chain. No tokens were swapped.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * The detail holds the events of every wallet, so its type and wallet can differ from the list.
  * The header repeats those of the selected row.
  */
+export function shownAs(transaction: Transaction, row: Transaction): Transaction {
+  const matches = transaction.events.some(
+    (event) => event.type === row.type && event.walletAddress === row.walletAddress,
+  );
+  return matches ? row : transaction;
+}
+
 function Details({
   transaction,
   row,
@@ -43,11 +117,7 @@ function Details({
   row: Transaction;
   tokens: Tokens;
 }) {
-  const { type, walletAddress } = transaction.events.some(
-    (event) => event.type === row.type && event.walletAddress === row.walletAddress,
-  )
-    ? row
-    : transaction;
+  const { type, walletAddress } = shownAs(transaction, row);
 
   return (
     <>
@@ -106,10 +176,17 @@ function Details({
   );
 }
 
-function DetailBody({ row, tokens }: { row: Transaction; tokens: Tokens }) {
-  const { data, error, isFetching, refetch } = useTransactionDetail(row.hash);
+/** Loads the details of one transaction and shows its loading, missing and error states. */
+export function DetailLoader({
+  hash,
+  children,
+}: {
+  hash: string;
+  children: (transaction: Transaction) => ReactNode;
+}) {
+  const { data, error, isFetching, refetch } = useTransactionDetail(hash);
 
-  if (data) return <Details transaction={data} row={row} tokens={tokens} />;
+  if (data) return children(data);
 
   if (error) {
     const retry = () => void refetch();
@@ -166,9 +243,22 @@ export function TransactionDetailDialog({
       <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Transaction details</DialogTitle>
-          <DialogDescription>Indexed contract events on {NETWORK_NAME}.</DialogDescription>
+          <DialogDescription>
+            {transaction?.swap ? 'Swap checked against' : 'Indexed contract events on'}{' '}
+            {NETWORK_NAME}.
+          </DialogDescription>
         </DialogHeader>
-        {transaction ? <DetailBody row={transaction} tokens={tokens} /> : null}
+        {transaction ? (
+          <DetailLoader hash={transaction.hash}>
+            {(data) =>
+              data.swap ? (
+                <SwapDetail transaction={data} />
+              ) : (
+                <Details transaction={data} row={transaction} tokens={tokens} />
+              )
+            }
+          </DetailLoader>
+        ) : null}
         {url ? (
           <Button variant="outline" asChild>
             <a href={url} target="_blank" rel="noreferrer">

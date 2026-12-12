@@ -10,6 +10,8 @@ import {
 } from './api';
 
 const STALE_TIME = 30_000;
+/** Only while a listed transaction waits for its confirmation. */
+const PENDING_POLL_MS = 15_000;
 
 /** One retry, and only when it can help. */
 function retry(failureCount: number, error: Error): boolean {
@@ -27,6 +29,7 @@ export function useTransactionList(params: TransactionListParams) {
     queryFn: ({ signal }) => fetchTransactions(params, signal),
     staleTime: STALE_TIME,
     retry,
+    refetchInterval: ({ state }) => (state.data?.summary?.pending ? PENDING_POLL_MS : false),
   });
 }
 

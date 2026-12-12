@@ -14,6 +14,7 @@ import { EventFetcherService } from './event-fetcher.service.js';
 import { EventProcessorService } from './event-processor.service.js';
 import { IndexerStoreService } from './indexer-store.service.js';
 import { FinalizedReorgError, ReorgService } from './reorg.service.js';
+import { SwapIndexerService } from './swap-indexer.service.js';
 
 const MAX_BACKOFF_MS = 60_000;
 
@@ -46,6 +47,7 @@ export class IndexerService implements OnApplicationBootstrap, OnModuleDestroy {
     private readonly processor: EventProcessorService,
     private readonly store: IndexerStoreService,
     private readonly reorg: ReorgService,
+    private readonly swaps: SwapIndexerService,
     @Inject(ENV) private readonly env: Env,
   ) {
     this.blockRange = BigInt(env.INDEXER_BLOCK_RANGE);
@@ -157,6 +159,8 @@ export class IndexerService implements OnApplicationBootstrap, OnModuleDestroy {
   /** Processes at most one block range. Returns true when no confirmed block is left. */
   private async step(): Promise<boolean> {
     await this.verifyChain();
+    // Every poll, also without a new block: pending swaps wait for their receipts.
+    await this.swaps.reconcile();
 
     const head = await this.chain.getHeadNumber();
     this.headBlock = head;
@@ -181,11 +185,13 @@ export class IndexerService implements OnApplicationBootstrap, OnModuleDestroy {
     const to = last < target ? last : target;
     const batch = await this.fetcher.fetch(from, to);
     const rows = this.processor.toRows(batch);
-    const inserted = await this.store.saveBatch(rows, batch.endBlock);
+    const swaps = await this.swaps.discover(from, to);
+    const inserted = await this.store.saveBatch(rows, batch.endBlock, swaps);
     this.lastProcessedBlock = to;
 
     this.logger.log(
-      `Processed blocks ${from}-${to}: ${rows.length} event(s), ${inserted} new. ` +
+      `Processed blocks ${from}-${to}: ${rows.length} event(s), ${inserted} new, ` +
+        `${swaps.length} swap(s). ` +
         `Head ${head}, ${target - to} confirmed block(s) left`,
     );
 

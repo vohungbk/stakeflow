@@ -1,14 +1,19 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Get,
   Header,
+  HttpCode,
   NotFoundException,
   Param,
+  Post,
   Query,
   UseFilters,
+  UseGuards,
 } from '@nestjs/common';
 import {
+  swapRegistrationSchema,
   transactionHashSchema,
   transactionListQuerySchema,
   type ApiError,
@@ -16,14 +21,29 @@ import {
   type TransactionListResponse,
 } from '@stakeflow/shared';
 import type { z } from 'zod';
+import { SwapIndexerService } from '../indexer/swap-indexer.service.js';
+import { SwapRateLimitGuard } from '../swap/swap-rate-limit.guard.js';
 import { ApiExceptionFilter } from './api-exception.filter.js';
 import { TransactionsService } from './transactions.service.js';
 
-/** Public and read only. See README.md in this folder. */
+/** Public. The only write is a swap hash, which is checked on-chain. See README.md. */
 @Controller('api/v1/transactions')
 @UseFilters(ApiExceptionFilter)
 export class TransactionsController {
-  constructor(private readonly transactions: TransactionsService) {}
+  constructor(
+    private readonly transactions: TransactionsService,
+    private readonly swaps: SwapIndexerService,
+  ) {}
+
+  @Post('swaps')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  @UseGuards(SwapRateLimitGuard)
+  async registerSwap(@Body() body: unknown): Promise<TransactionDetailResponse> {
+    const registration = parse(swapRegistrationSchema, body, 'body');
+    await this.swaps.register(registration);
+    return this.detail(registration.hash);
+  }
 
   @Get()
   @Header('Cache-Control', 'no-store')

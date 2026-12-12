@@ -6,6 +6,7 @@ import { EventProcessorService } from './event-processor.service.js';
 import { IndexerStoreService } from './indexer-store.service.js';
 import { IndexerService } from './indexer.service.js';
 import { ReorgService } from './reorg.service.js';
+import { SwapIndexerService } from './swap-indexer.service.js';
 
 /** See README.md in this folder. */
 @Module({
@@ -15,8 +16,9 @@ import { ReorgService } from './reorg.service.js';
     EventProcessorService,
     IndexerStoreService,
     ReorgService,
+    SwapIndexerService,
     IndexerService,
   ],
-  exports: [IndexerService],
+  exports: [IndexerService, SwapIndexerService],
 })
 export class IndexerModule {}

@@ -17,6 +17,23 @@ Reads the events of the staking contract on Sepolia and stores them in PostgreSQ
 
 `Staked`, `Unstaked`, `RewardsClaimed`, `RewardsFunded`, `Paused`, `Unpaused`. Ownership events are not indexed (D8: the MVP has no ownership UI). Token `Transfer` and `Approval` events are not indexed. `RewardsFunded` covers funding.
 
+## Swaps
+
+`swap-indexer.service.ts` is the only writer of `swap_transactions`, one row per transaction. `swap-parser.ts` recognizes a swap of the Uniswap proxy flow. The proxy emits no event, so a swap is a proxy call (or a router call with a native input), also when a smart account wraps it, plus the token movements in the receipt.
+
+| Source       | How                                                                         | Covers                        |
+| ------------ | --------------------------------------------------------------------------- | ----------------------------- |
+| Registration | `POST /api/v1/transactions/swaps` with the submitted hash, checked on-chain | Pending, successful, reverted |
+| Block ranges | `Transfer` logs from known wallets to the router or proxy, same checkpoint  | Successful only               |
+
+- Known wallets: tracked for portfolio history, or already in the history. At most 500.
+- Each poll rechecks up to 25 rows that are not final. This handles RPC failures and reorganizations.
+- `confirmed` needs `INDEXER_CONFIRMATIONS` blocks. A replaced or dropped transaction is removed, not marked failed.
+- Before EIP-7708 a native transfer has no log. A native output is then read from the WETH unwrap, and a native input is not found by block ranges.
+- A reverted swap has no log. Without a registration it is not listed.
+- The checkpoint is shared with staking, so blocks already processed are not read again. Register an older swap by its hash.
+- Nothing is rechecked while the indexer is off or halted.
+
 ## Confirmation policy (D7)
 
 | Rule                                                   | Value                                                              |

@@ -1,5 +1,5 @@
 import type { TransactionStatus, TransactionType } from '@stakeflow/shared';
-import { Check, Clock } from 'lucide-react';
+import { Check, Clock, X, type LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { STATUS_LABELS, TYPES } from './presentation';
@@ -17,13 +17,48 @@ export function TypeLabel({ type }: { type: TransactionType }) {
   );
 }
 
-export function StatusBadge({ status }: { status: TransactionStatus }) {
-  const Icon = status === 'finalized' ? Check : Clock;
+const STATUS_STYLES: Record<TransactionStatus, { icon: LucideIcon; tone: string }> = {
+  confirmed: { icon: Check, tone: 'bg-success-surface text-success' },
+  finalized: { icon: Check, tone: 'bg-success-surface text-success' },
+  pending: { icon: Clock, tone: 'bg-info-surface text-info' },
+  failed: { icon: X, tone: 'bg-destructive-surface text-destructive' },
+};
+
+export function StatusBadge({
+  status,
+  label,
+  className,
+}: {
+  status: TransactionStatus;
+  label?: string;
+  className?: string;
+}) {
+  const { icon: Icon, tone } = STATUS_STYLES[status];
 
   return (
-    <Badge variant={status === 'finalized' ? 'success' : 'info'}>
+    <Badge variant="neutral" className={cn(tone, className)}>
       <Icon aria-hidden />
-      {STATUS_LABELS[status]}
+      {label ?? STATUS_LABELS[status]}
     </Badge>
   );
+}
+
+/** The mobile badges: a tinted pill of 32px. */
+const PILL = 'h-8 gap-2 px-2 [&>svg]:size-4';
+
+export function TypeBadge({ type }: { type: TransactionType }) {
+  const { label, short, icon: Icon, tone } = TYPES[type];
+
+  return (
+    <Badge variant="neutral" className={cn(tone, PILL)}>
+      <Icon aria-hidden />
+      {short ?? label}
+    </Badge>
+  );
+}
+
+/** The mobile design calls a mined transaction a success. */
+export function MobileStatusBadge({ status }: { status: TransactionStatus }) {
+  const mined = status === 'confirmed' || status === 'finalized';
+  return <StatusBadge status={status} label={mined ? 'Success' : undefined} className={PILL} />;
 }

@@ -7,9 +7,11 @@ import {
   swapApprovalSchema,
   swapTransactionSchema,
 } from '@stakeflow/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import { useConfig, useReadContracts } from 'wagmi';
 import { getConnection, getPublicClient, sendTransaction, writeContract } from 'wagmi/actions';
 import { CONTRACT_SCOPE } from '@/features/contracts/query';
+import { registerSwap } from '@/features/history/register-swap';
 import { TransactionCheckError } from '@/features/transactions/errors';
 import { getTransaction, isBusy, useTransaction } from '@/features/transactions/store';
 import { useSendTransaction } from '@/features/transactions/use-send-transaction';
@@ -48,6 +50,7 @@ export function useSwapExecution(form: SwapForm, quote: SwapQuoteState) {
   const account = wallet.status === 'connected' ? wallet.address : undefined;
   const transaction = useTransaction(account);
   const { send } = useSendTransaction();
+  const queryClient = useQueryClient();
 
   const token = form.from?.contractAddress ?? undefined;
   const allowance = useReadContracts({
@@ -160,6 +163,14 @@ export function useSwapExecution(form: SwapForm, quote: SwapQuoteState) {
       });
   }
 
+  /** Records the submitted swap in the transaction history. It never blocks the swap. */
+  function record(params: QuoteParams, hash: `0x${string}`) {
+    const { chainId, swapper: wallet, tokenOut } = params;
+    void registerSwap({ chainId, hash, wallet, tokenOut }).then((registered) => {
+      if (registered) void queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    });
+  }
+
   function step(): SwapStep {
     if (quote.status !== 'ready' || quote.expired || !form.from || !form.to) {
       return { status: 'unavailable', reason: 'Fresh quote required' };
@@ -203,6 +214,7 @@ export function useSwapExecution(form: SwapForm, quote: SwapQuoteState) {
             kind: 'swap',
             summary: `${amount} to ${to.symbol}`,
             prepare: () => prepareSwap(params, data.quoteId, expiresAt, from.isNative),
+            onSubmitted: (hash) => record(params, hash),
           });
           if (getTransaction(params.swapper)?.status === 'success') form.clearAmount(spent);
         })();

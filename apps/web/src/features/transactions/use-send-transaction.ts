@@ -21,6 +21,8 @@ export type TransactionRequest =
       kind: 'approveSwap' | 'swap';
       summary: string;
       prepare: () => Promise<() => Promise<`0x${string}`>>;
+      /** Called with the hash once the wallet submitted it, and again if it was repriced. */
+      onSubmitted?: (hash: `0x${string}`) => void;
     };
 
 /** Token errors can come through the staking contract, so both sets are needed to decode them. */
@@ -100,6 +102,7 @@ export function useSendTransaction() {
       kind: TransactionKind,
       summary: string,
       submitted: `0x${string}`,
+      onSubmitted?: (hash: `0x${string}`) => void,
     ) => {
       const base = { kind, summary };
       let hash = submitted;
@@ -116,6 +119,7 @@ export function useSendTransaction() {
             hash = transaction.hash;
             // A repriced transaction is the same call. The others are not.
             replaced = reason !== 'repriced';
+            if (!replaced) onSubmitted?.(hash);
             setTransaction(account, { ...base, status: 'pending', hash });
           },
         });
@@ -174,7 +178,9 @@ export function useSendTransaction() {
         return;
       }
 
-      await waitForReceipt(account, request.kind, request.summary, hash);
+      const onSubmitted = 'onSubmitted' in request ? request.onSubmitted : undefined;
+      onSubmitted?.(hash);
+      await waitForReceipt(account, request.kind, request.summary, hash, onSubmitted);
     },
     [config, refresh, waitForReceipt],
   );

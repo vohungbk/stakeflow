@@ -80,7 +80,7 @@ export function TransactionList({
                   {shortHash(transaction.hash)}
                 </TableCell>
                 <TableCell className="hidden tabular-nums @4xl:table-cell">
-                  {transaction.blockNumber}
+                  {transaction.blockNumber ?? '—'}
                 </TableCell>
                 <TableCell>{formatTimestamp(transaction.blockTimestamp)}</TableCell>
                 <TableCell>

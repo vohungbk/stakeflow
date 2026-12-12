@@ -17,6 +17,8 @@ export const apiErrorCodeSchema = z.enum([
   'QUOTE_MISMATCH',
   'SIMULATION_FAILED',
   'PROVIDER_ERROR',
+  'NOT_A_SWAP',
+  'CHAIN_UNAVAILABLE',
   'INTERNAL_ERROR',
 ]);
 

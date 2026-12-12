@@ -1,12 +1,23 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { mockErc20Abi, stakeFlowStakingAbi } from '@stakeflow/contracts';
-import { createPublicClient, getAbiItem, http, type PublicClient } from 'viem';
+import {
+  createPublicClient,
+  getAbiItem,
+  http,
+  parseAbiItem,
+  TransactionNotFoundError,
+  TransactionReceiptNotFoundError,
+  type PublicClient,
+} from 'viem';
 import { sepolia } from 'viem/chains';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 
 const RPC_TIMEOUT_MS = 15_000;
 const RPC_RETRY_COUNT = 2;
+const TRANSFER = parseAbiItem(
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+);
 
 /** Ownership events are not indexed (decision D8). */
 export const INDEXED_EVENTS = [
@@ -86,6 +97,47 @@ export class ChainService {
     return this.rpc.getLogs({ address, events: INDEXED_EVENTS, fromBlock, toBlock });
   }
 
+  getTransferLogs(
+    addresses: `0x${string}`[],
+    from: `0x${string}`[],
+    to: `0x${string}`[],
+    fromBlock: bigint,
+    toBlock: bigint,
+  ) {
+    return this.rpc.getLogs({
+      address: addresses,
+      event: TRANSFER,
+      args: { from, to },
+      fromBlock,
+      toBlock,
+    });
+  }
+
+  /** Null when the RPC does not know the hash. Other failures throw. */
+  async findTransaction(hash: `0x${string}`) {
+    try {
+      return await this.rpc.getTransaction({ hash });
+    } catch (error) {
+      if (error instanceof TransactionNotFoundError) return null;
+      throw error;
+    }
+  }
+
+  /** Null while the transaction is not in a block. Other failures throw. */
+  async findReceipt(hash: `0x${string}`) {
+    try {
+      return await this.rpc.getTransactionReceipt({ hash });
+    } catch (error) {
+      if (error instanceof TransactionReceiptNotFoundError) return null;
+      throw error;
+    }
+  }
+
+  /** The number of transactions of the account that are in a block. */
+  getNonce(address: `0x${string}`): Promise<number> {
+    return this.rpc.getTransactionCount({ address });
+  }
+
   private get rpc(): PublicClient {
     if (!this.env.SEPOLIA_RPC_URL) throw new Error('SEPOLIA_RPC_URL is not set');
 
@@ -101,3 +153,5 @@ export class ChainService {
 }
 
 export type StakingLog = Awaited<ReturnType<ChainService['getStakingLogs']>>[number];
+export type ChainTransaction = NonNullable<Awaited<ReturnType<ChainService['findTransaction']>>>;
+export type ChainReceipt = NonNullable<Awaited<ReturnType<ChainService['findReceipt']>>>;
