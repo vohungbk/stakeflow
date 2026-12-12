@@ -30,7 +30,7 @@ export function OverviewPanel({ valuation }: { valuation: PortfolioValuation }) 
   return (
     <section
       aria-labelledby="overview-heading"
-      className="bg-card flex flex-col gap-5 rounded-xl border p-6"
+      className="bg-card flex flex-col gap-4 rounded-xl border p-4 lg:gap-5 lg:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
@@ -67,7 +67,7 @@ export function OverviewPanel({ valuation }: { valuation: PortfolioValuation }) 
         <div
           role="group"
           aria-label="Time range"
-          className="bg-secondary flex rounded-md border p-px"
+          className="bg-secondary flex rounded-md border p-px max-lg:w-full"
         >
           {HISTORY_RANGES.map((item) => (
             <button
@@ -76,7 +76,7 @@ export function OverviewPanel({ valuation }: { valuation: PortfolioValuation }) 
               aria-pressed={item === range}
               onClick={() => setRange(item)}
               className={cn(
-                'h-8 w-12 rounded-[5px] text-xs font-medium',
+                'h-10 flex-1 rounded-[5px] text-xs font-medium lg:h-8 lg:w-12 lg:flex-none',
                 item === range
                   ? 'bg-selected text-selected-foreground'
                   : 'text-muted-foreground hover:text-foreground',

@@ -66,7 +66,8 @@ export function HistoryLineChart({ chart, range }: { chart: ChartModel; range: H
     <div
       role="group"
       aria-label={`Portfolio value, ${range}, ${pointCount} recorded points`}
-      className="h-40 min-h-36 flex-1"
+      // A stacked card gives no height to share, so the chart keeps its own below `lg`.
+      className="h-40 min-h-36 flex-1 max-lg:flex-none"
     >
       <ResponsiveContainer
         width="100%"

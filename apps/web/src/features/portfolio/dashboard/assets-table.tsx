@@ -61,7 +61,7 @@ export function AssetsTable({ valuation }: { valuation: PortfolioValuation }) {
 
   return (
     <section aria-labelledby="assets-heading" className="bg-card rounded-xl border">
-      <div className="flex items-center justify-between gap-2 px-6 py-4">
+      <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-2 lg:px-6 lg:py-4">
         <h2 id="assets-heading" className="text-lg font-semibold">
           Assets
         </h2>
@@ -107,27 +107,31 @@ export function AssetsTable({ valuation }: { valuation: PortfolioValuation }) {
           </Table>
         </div>
 
-        <ul className="flex flex-col gap-3 px-4 pb-4 @3xl:hidden">
+        {/* The rows of the mobile design. The price sits under the value. */}
+        <ul className="flex flex-col divide-y px-4 pb-2 @3xl:hidden">
           {assets.map((asset) => (
-            <li key={asset.assetId} className="flex flex-col gap-3 rounded-md border p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Identity asset={asset} />
+            <li key={asset.assetId} className="flex items-center gap-3 py-3">
+              <AssetIcon symbol={asset.symbol} />
+              <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                <p className="flex flex-wrap gap-x-2 text-sm font-semibold wrap-break-word">
+                  <span>{asset.symbol}</span>
+                  <span>{asset.name}</span>
+                </p>
+                <p className="text-muted-foreground text-xs tabular-nums wrap-anywhere">
+                  {balanceText(asset)}
+                </p>
                 <StatusNote asset={asset} />
               </div>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">Price</dt>
-                <dd className="text-right tabular-nums">
-                  <Price asset={asset} />
-                </dd>
-                <dt className="text-muted-foreground">24h change</dt>
-                <dd className="text-muted-foreground text-right">{CHANGE_UNAVAILABLE}</dd>
-                <dt className="text-muted-foreground">Wallet balance</dt>
-                <dd className="text-right tabular-nums break-words">{balanceText(asset)}</dd>
-                <dt className="text-muted-foreground">USD value</dt>
-                <dd className="text-right font-semibold tabular-nums">
+              <div className="flex max-w-[40%] flex-col items-end text-right">
+                <p className="font-semibold tabular-nums wrap-anywhere">
                   <Value asset={asset} />
-                </dd>
-              </dl>
+                </p>
+                {asset.priceUsd ? (
+                  <p className="text-muted-foreground text-xs tabular-nums">
+                    at <Price asset={asset} />
+                  </p>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

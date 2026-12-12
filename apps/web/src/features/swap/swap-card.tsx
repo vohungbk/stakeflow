@@ -93,7 +93,13 @@ export function SwapCard({
               <p className="text-muted-foreground text-right text-xs lg:text-sm">
                 <BalanceText form={form} />
               </p>
-              <Button variant="outline" size="xs" disabled={!form.setMax} onClick={form.setMax}>
+              <Button
+                variant="outline"
+                size="xs"
+                className="touch-target"
+                disabled={!form.setMax}
+                onClick={form.setMax}
+              >
                 Max
               </Button>
             </div>

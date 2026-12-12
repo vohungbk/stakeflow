@@ -49,7 +49,13 @@ export function AmountField({
     <>
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={id}>{label}</Label>
-        <Button variant="outline" size="sm" disabled={off} onClick={input.max}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="touch-target"
+          disabled={off}
+          onClick={input.max}
+        >
           Max
         </Button>
       </div>

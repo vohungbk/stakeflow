@@ -33,7 +33,7 @@ export function WalletInfo() {
   const connected = wallet.status === 'connected';
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       <SectionCard
         id="wallet-heading"
         title="Connected wallet"
@@ -62,7 +62,12 @@ export function WalletInfo() {
         title="Wallet session"
         description="Disconnecting ends this wallet session. It does not change your on-chain position."
         aside={
-          <Button variant="outline" disabled={!connected} onClick={disconnect}>
+          <Button
+            variant="outline"
+            className="max-lg:h-12 max-lg:w-full"
+            disabled={!connected}
+            onClick={disconnect}
+          >
             Disconnect wallet
           </Button>
         }

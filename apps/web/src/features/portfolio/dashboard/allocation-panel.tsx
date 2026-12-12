@@ -46,7 +46,7 @@ export function AllocationPanel({ valuation }: { valuation: PortfolioValuation }
   return (
     <section
       aria-labelledby="allocation-heading"
-      className="bg-card flex flex-col gap-4 rounded-xl border p-6"
+      className="bg-card flex flex-col gap-4 rounded-xl border p-4 lg:p-6"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="allocation-heading" className="text-lg font-semibold">

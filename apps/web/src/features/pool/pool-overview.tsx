@@ -10,7 +10,11 @@ import { POOL_NAME } from '@/lib/constants';
 
 function PoolGraphic() {
   return (
-    <svg viewBox="0 0 186 102" className="text-primary hidden h-24 w-44 sm:block" aria-hidden>
+    <svg
+      viewBox="0 0 186 102"
+      className="text-primary h-14 w-24 shrink-0 max-[359px]:hidden sm:h-24 sm:w-44"
+      aria-hidden
+    >
       {[1, 0.8, 0.6, 0.4].map((scale) => (
         <path
           key={scale}
@@ -46,8 +50,8 @@ export function PoolOverview() {
   return (
     <section aria-labelledby="pool-heading">
       <Card>
-        <CardContent className="flex flex-col gap-6 lg:px-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <CardContent className="flex flex-col gap-4 lg:gap-6 lg:px-8">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-col gap-2">
               <p className="text-selected-foreground text-xs font-medium tracking-wide uppercase">
                 Pool overview
@@ -60,22 +64,25 @@ export function PoolOverview() {
                 <span className="text-muted-foreground text-sm">ERC-20 staking</span>
               </div>
             </div>
-            <PoolGraphic />
-            <div className="flex flex-col gap-1 md:items-end">
-              <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-                Total staked in pool
-              </p>
-              <p className="text-3xl font-bold tabular-nums lg:text-4xl">
-                {readText(amountRead(pool.totalStaked, pool.stakingToken))}
-              </p>
-              <p className="text-muted-foreground text-sm">Across all pool participants</p>
+            {/* A phone has the graphic beside the total, under a divider. */}
+            <div className="flex flex-row-reverse items-center justify-between gap-2 max-md:border-t max-md:pt-4 md:contents">
+              <PoolGraphic />
+              <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-none md:items-end">
+                <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                  Total staked in pool
+                </p>
+                <p className="text-3xl font-bold tabular-nums lg:text-4xl">
+                  {readText(amountRead(pool.totalStaked, pool.stakingToken))}
+                </p>
+                <p className="text-muted-foreground text-sm">Across all pool participants</p>
+              </div>
             </div>
           </div>
           <dl className="grid gap-4 border-t pt-4 sm:grid-cols-3">
             {details.map((detail) => (
               <div key={detail.label} className="flex flex-col gap-1">
                 <dt className="text-muted-foreground text-xs">{detail.label}</dt>
-                <dd className="text-sm font-semibold break-all">{detail.value}</dd>
+                <dd className="text-sm font-semibold wrap-anywhere">{detail.value}</dd>
               </div>
             ))}
           </dl>

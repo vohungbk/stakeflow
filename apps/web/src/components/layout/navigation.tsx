@@ -57,7 +57,7 @@ export function MobileNav() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-[0.6875rem] max-[359px]:text-[0.625rem]',
+                  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md text-[0.6875rem] max-[359px]:text-[0.625rem] max-[359px]:tracking-tight',
                   active ? 'text-selected-foreground font-semibold' : 'text-muted-foreground',
                 )}
               >

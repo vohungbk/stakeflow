@@ -40,7 +40,7 @@ export function useSlippage() {
 export type Slippage = ReturnType<typeof useSlippage>;
 
 const ITEM =
-  'bg-secondary text-muted-foreground data-[state=on]:border-primary data-[state=on]:bg-selected data-[state=on]:text-foreground rounded-md border px-3 py-1.5 text-xs font-medium';
+  'touch-target bg-secondary text-muted-foreground data-[state=on]:border-primary data-[state=on]:bg-selected data-[state=on]:text-foreground rounded-md border px-3 py-1.5 text-xs font-medium';
 
 /** `compact` is the mobile design: smaller presets. */
 export function SlippageControl({

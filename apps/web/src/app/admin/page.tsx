@@ -10,7 +10,7 @@ export default function AdminPage() {
   return (
     <>
       <PageHeader title="Admin" description={`Manage the ${POOL_NAME} on ${NETWORK_NAME}.`} />
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 lg:gap-6">
         <AdminPoolOverview />
         <WalletAdminAccess />
       </div>

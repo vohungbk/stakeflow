@@ -6,7 +6,7 @@ import { NetworkStatus } from './network-indicator';
 export function Header() {
   return (
     <header className="bg-card sticky top-0 z-40 border-b">
-      <div className="flex min-h-19 flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-10">
+      <div className="flex min-h-19 flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 lg:gap-3 lg:px-10 lg:py-3">
         <div className="lg:hidden">
           <Logo />
         </div>
@@ -14,7 +14,8 @@ export function Header() {
           <Breadcrumb />
         </div>
         <div className="lg:order-last">
-          <WalletMenu />
+          {/* The narrowest phones keep the wallet on the logo row with smaller text. */}
+          <WalletMenu className="max-[359px]:text-xs max-[359px]:has-[>svg]:px-2" />
         </div>
         <div className="flex w-full items-center justify-between gap-2 lg:w-auto">
           <NetworkStatus />

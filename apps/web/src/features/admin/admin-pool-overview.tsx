@@ -30,13 +30,21 @@ export function AdminPoolOverview() {
       description={POOL_NAME}
       aside={<PoolStatusBadge paused={pool.paused} />}
     >
-      <dl className="grid gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Label and value share a row on mobile, and stack in the desktop grid. */}
+      <dl className="flex flex-col gap-4 border-t pt-4 lg:grid lg:grid-cols-3">
         {fields.map((field) => (
-          <div key={field.label} className="flex flex-col gap-1">
-            <dt className="text-muted-foreground text-xs">{field.label}</dt>
-            <dd className="text-lg font-semibold break-all">{field.value}</dd>
+          <div
+            key={field.label}
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 lg:flex-col lg:items-stretch lg:justify-start"
+          >
+            <dt className="text-muted-foreground text-sm lg:text-xs">{field.label}</dt>
+            <dd className="ml-auto max-w-full text-right font-semibold wrap-anywhere lg:ml-0 lg:text-left lg:text-lg">
+              {field.value}
+            </dd>
             {field.detail ? (
-              <dd className="text-muted-foreground text-sm">{field.detail}</dd>
+              <dd className="text-muted-foreground w-full text-right text-xs lg:text-left lg:text-sm">
+                {field.detail}
+              </dd>
             ) : null}
           </div>
         ))}

@@ -32,9 +32,9 @@ export function StakingWorkspace() {
   const formKey = account ?? 'none';
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
-      {/* On narrow screens the position stays above the form. */}
-      <div className="flex flex-col gap-4 xl:order-last">
+    <div className="grid items-start gap-4 lg:gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
+      {/* The mobile design has the form first. A narrow desktop keeps the position above it. */}
+      <div className="flex flex-col gap-4 max-lg:order-last xl:order-last">
         <PositionList />
         <ClaimRewards key={formKey} account={account} />
       </div>
@@ -48,7 +48,7 @@ export function StakingWorkspace() {
               <p className="bg-info-surface rounded-md border p-4 text-sm">{nextStep}</p>
             ) : null}
             <Tabs value={mode} onValueChange={setMode} className="gap-5">
-              <TabsList>
+              <TabsList className="max-lg:w-full">
                 <TabsTrigger value="stake" className="px-5">
                   Stake
                 </TabsTrigger>

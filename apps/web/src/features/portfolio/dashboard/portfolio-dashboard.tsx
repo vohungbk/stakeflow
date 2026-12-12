@@ -1,6 +1,7 @@
 'use client';
 
 import { TriangleAlert } from 'lucide-react';
+import Link from 'next/link';
 import { SectionCard } from '@/components/section-card';
 import { ErrorState } from '@/components/states/error-state';
 import { Button } from '@/components/ui/button';
@@ -92,9 +93,20 @@ export function PortfolioDashboard() {
             they are old.
           </Notice>
         ) : null}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        {/* Below `lg` the two panels join the outer stack, so the assets can sit between them. */}
+        <div className="contents gap-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <OverviewPanel valuation={valuation} />
-          <AllocationPanel valuation={valuation} />
+          <div className="flex flex-col *:flex-1 max-lg:order-1">
+            <AllocationPanel valuation={valuation} />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 lg:hidden">
+          <Button className="h-12" asChild>
+            <Link href="/trade">Trade tokens</Link>
+          </Button>
+          <Button variant="outline" className="h-12" asChild>
+            <Link href="/transactions">View activity</Link>
+          </Button>
         </div>
         <AssetsTable valuation={valuation} />
         {portfolio.attribution ? (
@@ -114,9 +126,11 @@ export function PortfolioDashboard() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       {body}
-      <RecentActivity />
+      <div className="empty:hidden max-lg:order-2">
+        <RecentActivity />
+      </div>
     </div>
   );
 }

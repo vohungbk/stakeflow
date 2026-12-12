@@ -15,12 +15,17 @@ export default function DashboardPage() {
         title="Dashboard"
         description="Track the staking pool, your position, and recent activity."
       />
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 lg:gap-6">
         <DashboardWalletCard />
         <PoolOverview />
-        <PositionSummary />
+        {/* The mobile design has the quick actions above the balances. */}
+        <div className="max-lg:order-1">
+          <PositionSummary />
+        </div>
         <QuickActions />
-        <WalletRecentTransactions />
+        <div className="max-lg:order-2">
+          <WalletRecentTransactions />
+        </div>
       </div>
     </>
   );

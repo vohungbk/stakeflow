@@ -21,7 +21,8 @@ export function PositionSummary() {
 
   return (
     <section aria-label="Your position" className="flex flex-col gap-3">
-      <div className="grid gap-4 md:grid-cols-3">
+      <h2 className="text-lg font-semibold lg:hidden">Your balances</h2>
+      <div className="grid gap-2 md:grid-cols-3 lg:gap-4">
         <StatCard
           label="Personal staked balance"
           value={readText(amountRead(position.stakedBalance, stakingToken))}

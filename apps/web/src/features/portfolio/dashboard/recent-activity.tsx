@@ -14,9 +14,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { usePool } from '@/features/contracts/use-pool';
-import { StatusBadge, TypeLabel } from '@/features/history/badges';
+import { MobileStatusBadge, StatusBadge, TypeLabel } from '@/features/history/badges';
 import { ListSkeleton } from '@/features/history/list-skeleton';
-import { formatTimestamp, type Tokens } from '@/features/history/presentation';
+import { formatTimestamp, TYPES, type Tokens } from '@/features/history/presentation';
 import { useTransactionList } from '@/features/history/queries';
 import { RequestError } from '@/features/history/request-error';
 import { useWallet } from '@/features/wallet/use-wallet';
@@ -112,21 +112,24 @@ function Activity({ wallet }: { wallet: `0x${string}` }) {
             </TableBody>
           </Table>
         </div>
-        <ul className="flex flex-col gap-3 px-4 pb-4 @3xl:hidden">
+        {/* The rows of the mobile design: activity on the left, date and status on the right. */}
+        <ul className="flex flex-col divide-y px-4 pb-2 @3xl:hidden">
           {rows.map((transaction) => {
             const { token, amount } = activityOf(transaction, tokens);
             return (
-              <li key={transaction.hash} className="flex flex-col gap-2 rounded-md border p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <TypeLabel type={transaction.type} />
-                  <StatusBadge status={transaction.status} />
+              <li key={transaction.hash} className="flex items-center justify-between gap-3 py-3">
+                <div className="flex min-w-0 flex-col">
+                  <p className="text-sm font-semibold">{TYPES[transaction.type].label}</p>
+                  <p className="text-muted-foreground text-xs tabular-nums wrap-anywhere">
+                    {amount} {token !== '—' ? token : ''}
+                  </p>
                 </div>
-                <p className="tabular-nums break-words">
-                  {amount} {token !== '—' ? token : ''}
-                </p>
-                <p className="text-muted-foreground text-sm">
-                  {formatTimestamp(transaction.blockTimestamp)}
-                </p>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <p className="text-muted-foreground text-xs">
+                    {formatTimestamp(transaction.blockTimestamp)}
+                  </p>
+                  <MobileStatusBadge status={transaction.status} />
+                </div>
               </li>
             );
           })}
@@ -137,13 +140,13 @@ function Activity({ wallet }: { wallet: `0x${string}` }) {
 
   return (
     <section aria-labelledby="activity-heading" className="bg-card rounded-xl border">
-      <div className="flex items-center justify-between gap-2 px-6 py-4">
+      <div className="flex items-center justify-between gap-2 px-4 py-2 lg:px-6 lg:py-4">
         <h2 id="activity-heading" className="text-lg font-semibold">
           Recent activity
         </h2>
-        <Button variant="link" className="text-selected-foreground px-0" asChild>
+        <Button variant="link" className="text-selected-foreground px-0 has-[>svg]:px-0" asChild>
           <Link href="/transactions">
-            View all transactions
+            View all<span className="max-lg:sr-only"> transactions</span>
             <ArrowRight aria-hidden />
           </Link>
         </Button>

@@ -17,7 +17,7 @@ export function DashboardWalletCard() {
         id="connect-heading"
         title="Wallet not connected"
         description="Connect your wallet to view balances and transactions."
-        className="lg:hidden"
+        sectionClassName="lg:hidden"
       >
         <WalletMenu variant="default" />
       </SectionCard>
@@ -41,6 +41,8 @@ export function DashboardWalletCard() {
     <SectionCard
       id="connect-heading"
       title="Wallet connected"
+      // The mobile header already names the wallet, and the mobile design has no such card.
+      sectionClassName="max-lg:hidden"
       description={`${shortAddress(wallet.address)} on ${NETWORK_NAME}.`}
       aside={<Badge variant="success">Connected</Badge>}
     />

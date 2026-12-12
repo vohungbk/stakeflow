@@ -38,7 +38,7 @@ export function CopyHash({ hash }: { hash: string }) {
     <Button
       variant="link"
       size="xs"
-      className="text-info"
+      className="touch-target text-info"
       onClick={() => void navigator.clipboard.writeText(hash).then(() => setCopied(true))}
     >
       <Copy aria-hidden />

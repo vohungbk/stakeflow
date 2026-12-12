@@ -27,14 +27,16 @@ export function TokenCard() {
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <span className="bg-selected text-selected-foreground flex size-14 items-center justify-center rounded-md">
+            <span className="bg-selected text-selected-foreground flex size-10 shrink-0 items-center lg:size-14 justify-center rounded-md">
               <Layers className="size-6" aria-hidden />
             </span>
             <div>
               <p className="text-selected-foreground text-xs font-medium tracking-wide uppercase">
                 Staking token
               </p>
-              <p className="text-2xl font-semibold">{readText(pool.stakingToken.name)}</p>
+              <p className="text-lg font-semibold lg:text-2xl">
+                {readText(pool.stakingToken.name)}
+              </p>
             </div>
           </div>
           <div className="flex flex-col gap-1 text-sm sm:items-end">
@@ -49,7 +51,7 @@ export function TokenCard() {
           {details.map((detail) => (
             <div key={detail.label} className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">{detail.label}</dt>
-              <dd className="text-sm font-semibold break-all">{detail.value}</dd>
+              <dd className="text-sm font-semibold wrap-anywhere">{detail.value}</dd>
             </div>
           ))}
         </dl>

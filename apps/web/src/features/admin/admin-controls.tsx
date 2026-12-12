@@ -13,7 +13,7 @@ export function AdminControls({ account }: { account: `0x${string}` }) {
   const transaction = useTransaction(account);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 lg:gap-6">
       <SectionCard
         id="admin-wallet-heading"
         title="Admin wallet"
@@ -23,7 +23,7 @@ export function AdminControls({ account }: { account: `0x${string}` }) {
         <p className="font-mono text-sm break-all">{account}</p>
       </SectionCard>
       {transaction ? <TransactionStatus account={account} state={transaction} /> : null}
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
+      <div className="grid items-start gap-4 lg:gap-6 xl:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
         <FundRewardsForm account={account} />
         <PoolControls account={account} />
       </div>
