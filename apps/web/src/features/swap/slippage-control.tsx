@@ -2,6 +2,7 @@
 
 import { ToggleGroup } from 'radix-ui';
 import { useState } from 'react';
+import { z } from 'zod';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -9,23 +10,28 @@ const PRESETS = ['0.1', '0.5', '1.0'];
 const CUSTOM = 'custom';
 const MAX_PERCENT = 50;
 
+const customPercent = z
+  .string()
+  .regex(/^\d+(\.\d{1,2})?$/)
+  .refine((text) => Number(text) > 0 && Number(text) <= MAX_PERCENT);
+
 /** The chosen tolerance. It is kept for the later quote integration and is not applied to anything. */
 export function useSlippage() {
   const [choice, setChoice] = useState('0.5');
   const [custom, setCustom] = useState('');
 
-  const valid = /^\d+(\.\d{1,2})?$/.test(custom) && Number(custom) > 0;
-  const inRange = valid && Number(custom) <= MAX_PERCENT;
-  const percent = choice !== CUSTOM ? choice : inRange ? custom : undefined;
+  const valid = customPercent.safeParse(custom).success;
+  const percent = choice !== CUSTOM ? choice : valid ? custom : undefined;
 
   return {
     choice,
     setChoice,
     custom,
     setCustom,
+    /** Undefined while Custom is selected without a valid value. */
     percent,
     error:
-      choice === CUSTOM && custom !== '' && !inRange
+      choice === CUSTOM && custom !== '' && !valid
         ? `Enter a value above 0 and up to ${MAX_PERCENT}%, with at most 2 decimals.`
         : undefined,
   };
@@ -36,7 +42,7 @@ export type Slippage = ReturnType<typeof useSlippage>;
 const ITEM =
   'bg-secondary text-muted-foreground data-[state=on]:border-primary data-[state=on]:bg-selected data-[state=on]:text-foreground rounded-md border px-3 py-1.5 text-xs font-medium';
 
-/** `compact` is the mobile design: smaller presets and no custom value. */
+/** `compact` is the mobile design: smaller presets. */
 export function SlippageControl({
   slippage,
   compact = false,
@@ -58,7 +64,7 @@ export function SlippageControl({
         <span id={id} className="font-semibold">
           Slippage tolerance
         </span>
-        <span className="text-info">{slippage.percent ? `${slippage.percent}%` : 'Custom'}</span>
+        <span className="text-info">{slippage.percent ? `${slippage.percent}%` : 'Not set'}</span>
       </div>
       <ToggleGroup.Root
         type="single"
@@ -73,13 +79,11 @@ export function SlippageControl({
             {preset}%
           </ToggleGroup.Item>
         ))}
-        {compact ? null : (
-          <ToggleGroup.Item value={CUSTOM} className={item}>
-            Custom
-          </ToggleGroup.Item>
-        )}
+        <ToggleGroup.Item value={CUSTOM} className={item}>
+          Custom
+        </ToggleGroup.Item>
       </ToggleGroup.Root>
-      {!compact && slippage.choice === CUSTOM ? (
+      {slippage.choice === CUSTOM ? (
         <>
           <Input
             inputMode="decimal"
@@ -87,10 +91,11 @@ export function SlippageControl({
             placeholder="Percent, for example 2"
             aria-label="Custom slippage tolerance in percent"
             aria-invalid={Boolean(slippage.error)}
+            aria-describedby={`${id}-error`}
             value={slippage.custom}
             onChange={(event) => slippage.setCustom(event.target.value)}
           />
-          <p role="status" className="text-warning text-xs empty:hidden">
+          <p id={`${id}-error`} role="status" className="text-warning text-xs empty:hidden">
             {slippage.error}
           </p>
         </>

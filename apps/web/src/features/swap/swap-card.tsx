@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { readiness, useWallet } from '@/features/wallet/use-wallet';
 import { formatTokenAmount } from '@/lib/format';
-import { SwapAction } from './swap-action';
 import { TokenSelector } from './token-selector';
 import type { Side, SwapForm } from './use-swap-form';
 
@@ -55,13 +54,13 @@ function BalanceText({ form }: { form: SwapForm }) {
 export function SwapCard({
   form,
   details,
+  action,
   onSelectToken,
-  onPreview,
 }: {
   form: SwapForm;
   details: ReactNode;
+  action: ReactNode;
   onSelectToken: (side: Side) => void;
-  onPreview: () => void;
 }) {
   const wallet = useWallet();
   const network = readiness(wallet);
@@ -156,7 +155,7 @@ export function SwapCard({
         </div>
 
         {details}
-        <SwapAction form={form} onPreview={onPreview} />
+        {action}
 
         <p className="text-muted-foreground hidden text-sm lg:block">
           {network === 'disconnected' ? 'Connect a wallet to check your balances. ' : null}

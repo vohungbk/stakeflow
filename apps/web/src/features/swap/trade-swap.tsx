@@ -2,21 +2,24 @@
 
 import { useCallback, useState } from 'react';
 import { PageHeader } from '@/components/page-header';
+import { readiness, useWallet } from '@/features/wallet/use-wallet';
 import { cn } from '@/lib/utils';
-import { MobileSwapFlow, type FlowStep } from './mobile-swap-flow';
 import { MobileTokenScreen } from './mobile-token-screen';
 import { CompactQuote, QuoteCard } from './quote-details';
 import { RecentSwaps } from './recent-swaps';
 import { useSlippage } from './slippage-control';
+import { reviewBlocker, SwapAction } from './swap-action';
 import { SwapCard } from './swap-card';
+import { ReviewScreen } from './swap-review';
 import { TransactionStates } from './transaction-states';
 import { useSwapForm, type Side } from './use-swap-form';
 
-type Screen = 'form' | `select-${Side}` | FlowStep;
+/** `review` is the mobile screen. `review-dialog` is the desktop dialog over the form. */
+type Screen = 'form' | `select-${Side}` | 'review' | 'review-dialog';
 
 /**
  * Trade · Swap, user interface only. There is no quote, approval, signature or transaction.
- * Below `lg` the token choice and the swap preview are screens of their own, as in the mobile design.
+ * Below `lg` the token choice and the swap review are screens of their own, as in the mobile design.
  */
 export function TradeSwap() {
   const form = useSwapForm();
@@ -25,27 +28,18 @@ export function TradeSwap() {
   const hasAmount = form.value !== undefined;
   const close = useCallback(() => setScreen('form'), []);
 
-  const step =
-    screen === 'approval' || screen === 'review' || screen === 'pending' || screen === 'success'
-      ? screen
-      : undefined;
-  // A preview belongs to a valid form. Another account or network ends it.
-  if (step && !form.ready) setScreen('form');
+  const wallet = useWallet();
+  const reviewing = screen === 'review' || screen === 'review-dialog';
+  // A review belongs to a valid form. A disconnect, another account or network, or a balance that
+  // no longer covers the amount ends it.
+  if (reviewing && (readiness(wallet) !== 'ready' || reviewBlocker(form, slippage))) {
+    setScreen('form');
+  }
 
   return (
     <>
-      {step ? (
-        <MobileSwapFlow
-          step={step}
-          form={form}
-          slippage={slippage.percent}
-          onStep={setScreen}
-          onCancel={close}
-          onDone={() => {
-            form.setAmount('');
-            close();
-          }}
-        />
+      {screen === 'review' ? (
+        <ReviewScreen form={form} slippage={slippage} onClose={close} />
       ) : null}
       {screen === 'select-from' || screen === 'select-to' ? (
         <MobileTokenScreen
@@ -55,7 +49,7 @@ export function TradeSwap() {
         />
       ) : null}
 
-      <div className={cn(screen !== 'form' && 'hidden lg:block')}>
+      <div className={cn(screen !== 'form' && screen !== 'review-dialog' && 'hidden lg:block')}>
         <div className="max-lg:[&_h1+p]:text-sm">
           <PageHeader
             title="Trade"
@@ -70,8 +64,15 @@ export function TradeSwap() {
             <SwapCard
               form={form}
               onSelectToken={(side) => setScreen(`select-${side}`)}
-              // A native asset has no allowance, so it has no approval screen.
-              onPreview={() => setScreen(form.from?.isNative ? 'review' : 'approval')}
+              action={
+                <SwapAction
+                  form={form}
+                  slippage={slippage}
+                  dialogOpen={screen === 'review-dialog'}
+                  onDialogOpenChange={(open) => setScreen(open ? 'review-dialog' : 'form')}
+                  onOpenScreen={() => setScreen('review')}
+                />
+              }
               details={
                 <div className="lg:hidden">
                   <CompactQuote slippage={slippage} hasAmount={hasAmount} />

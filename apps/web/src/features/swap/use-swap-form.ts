@@ -77,9 +77,6 @@ export function useSwapForm() {
     value: parsed.value,
     amountError: parsed.error,
     insufficient,
-    /** Both tokens and a valid amount within the balance. A balance exists only on Sepolia. */
-    ready:
-      Boolean(to) && parsed.value !== undefined && fromBalance.status === 'ready' && !insufficient,
     refetchBalances: portfolio.refetch,
     setAmount: (amount: string) => setSelection((current) => ({ ...current, amount })),
     /** Undefined while there is no balance to fill in. */
