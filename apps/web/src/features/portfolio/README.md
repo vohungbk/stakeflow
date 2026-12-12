@@ -18,7 +18,8 @@ Wallet balances of the supported assets. Read-only.
 - `formattedBalance` is exact (`formatUnits`). Cut it only for display, with `formatTokenAmount`.
 - Decimals, name and symbol of a token are read from its contract. Nothing assumes 18 decimals.
 - Wallet and token addresses are checksummed. `id` uses the lowercase address.
-- Token addresses come from the deployment record only (`sfSTK`, `sfRWD`).
+- `sfSTK` and `sfRWD` addresses come from the deployment record. Sepolia test `USDC` uses the
+  address published by Circle.
 
 ## Reading
 
@@ -36,8 +37,8 @@ Add it to the Wagmi config, then to `SUPPORTED_ASSETS` in `assets.ts`.
 - The registry is static and code-managed in `@stakeflow/shared` (`assets.ts`), so the web app and
   the API (M5.3) use the same one. `assets.ts` here builds it with the deployment record and
   validates it at load (zod). It rejects invalid entries, duplicate ids and duplicate token addresses per chain.
-- Native metadata comes from the Viem chain definition. Token addresses come from the deployment
-  record. Token name, symbol and decimals are configured and compared with the contract.
+- Native metadata comes from the Viem chain definition. StakeFlow token addresses come from the
+  deployment record, and third party addresses from their issuer. Token name, symbol and decimals are configured and compared with the contract.
 - `metadata.ts` compares contract metadata with the registry: `verified`, `mismatch` or
   `unavailable`. The registry stays canonical. If the contract decimals are not confirmed, the
   balance is not shown (`error`, reason `decimals-unverified`), because it could be misformatted.

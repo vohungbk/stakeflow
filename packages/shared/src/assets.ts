@@ -124,6 +124,12 @@ export function buildRegistry(inputs: readonly unknown[]): readonly SupportedAss
 /** Explorer of Ethereum Sepolia. The only verified explorer source in the project. */
 const SEPOLIA_EXPLORER_URL = 'https://sepolia.etherscan.io';
 
+/**
+ * Circle's test USDC on Ethereum Sepolia. It has no value and is not the mainnet token.
+ * Address: https://developers.circle.com/stablecoins/usdc-contract-addresses
+ */
+const SEPOLIA_USDC_ADDRESS = '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238';
+
 /** Token addresses of the deployment record (`packages/contracts/deployments/11155111.json`). */
 export interface TokenDeployment {
   stakingToken: string;
@@ -134,8 +140,8 @@ export interface TokenDeployment {
  * The Supported Assets Registry, shared by the web app and the API.
  *
  * - The native asset takes its metadata from the Viem chain definition.
- * - Token addresses come only from the deployment record that the caller passes. Never add an
- *   address by hand.
+ * - StakeFlow token addresses come only from the deployment record that the caller passes. A third
+ *   party token needs an address from its issuer, named in a comment. Never guess one.
  * - Token name, symbol and decimals are configured here. They were checked on Sepolia against the
  *   contracts. The web app compares them with the contracts again at runtime.
  * - A logo is not set, because there is no verified source.
@@ -146,6 +152,18 @@ export function createSupportedAssetRegistry(
   deployment: TokenDeployment | undefined,
 ): readonly SupportedAsset[] {
   const { nativeCurrency } = sepolia;
+  const usdc: AssetInput = {
+    chainId: sepolia.id,
+    type: 'erc20',
+    contractAddress: SEPOLIA_USDC_ADDRESS,
+    symbol: 'USDC',
+    name: 'USDC',
+    displayName: 'Test USDC (Sepolia)',
+    decimals: 6,
+    enabled: true,
+    order: 3,
+    explorerUrl: `${SEPOLIA_EXPLORER_URL}/token/${SEPOLIA_USDC_ADDRESS}`,
+  };
   const entries: AssetInput[] = [
     {
       chainId: sepolia.id,
@@ -158,6 +176,7 @@ export function createSupportedAssetRegistry(
       enabled: true,
       order: 0,
     },
+    usdc,
   ];
 
   if (deployment) {

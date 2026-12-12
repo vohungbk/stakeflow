@@ -1,17 +1,41 @@
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import type { SupportedAsset } from '@/features/portfolio';
 import { cn } from '@/lib/utils';
+import { FIGURES, quoteBadge, quoteFigures, quoteStateText, type Figure } from './quote-figures';
 import { SlippageControl, type Slippage } from './slippage-control';
+import type { SwapQuoteState } from './use-swap-quote';
 
-/** There is no quote source yet. A missing figure is shown as missing, never as a sample. */
-function Rows({ labels, className }: { labels: string[]; className: string }) {
+interface QuoteProps {
+  quote: SwapQuoteState;
+  slippage: Slippage;
+  hasAmount: boolean;
+  from: SupportedAsset | undefined;
+  to: SupportedAsset | undefined;
+}
+
+/** A missing figure is shown as missing, never as zero or a sample. */
+function Rows({
+  labels,
+  values,
+  className,
+}: {
+  labels: readonly Figure[];
+  values: Partial<Record<Figure, string>>;
+  className: string;
+}) {
   return (
     <dl className="flex flex-col gap-2">
       {labels.map((label) => (
         <div key={label} className="flex items-center justify-between gap-2">
           <dt className={cn('text-muted-foreground', className)}>{label}</dt>
-          <dd className={cn('font-medium', className)}>
-            <span aria-hidden>—</span>
-            <span className="sr-only">Not available</span>
+          <dd className={cn('text-right font-medium', className)}>
+            {values[label] ?? (
+              <>
+                <span aria-hidden>—</span>
+                <span className="sr-only">Not available</span>
+              </>
+            )}
           </dd>
         </div>
       ))}
@@ -19,13 +43,31 @@ function Rows({ labels, className }: { labels: string[]; className: string }) {
   );
 }
 
-function hint(hasAmount: boolean): string {
-  return hasAmount
-    ? 'Quotes are not available yet.'
-    : 'Enter an amount. Quotes are not available yet.';
+function StateText({ quote, hasAmount }: { quote: SwapQuoteState; hasAmount: boolean }) {
+  const warning = quote.status === 'error' || (quote.status === 'ready' && quote.expired);
+
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <p
+        role="status"
+        className={cn('text-xs', warning ? 'text-warning' : 'text-muted-foreground')}
+      >
+        {quoteStateText(quote, hasAmount)}
+      </p>
+      {warning ? (
+        <Button variant="outline" size="xs" onClick={quote.refresh}>
+          Refresh
+        </Button>
+      ) : null}
+    </div>
+  );
 }
 
-export function QuoteCard({ slippage, hasAmount }: { slippage: Slippage; hasAmount: boolean }) {
+function routeText(quote: SwapQuoteState): string {
+  return (quote.status === 'ready' && quote.data.route) || 'Not available';
+}
+
+export function QuoteCard({ quote, slippage, hasAmount, from, to }: QuoteProps) {
   return (
     <section aria-labelledby="quote-title">
       <Card className="gap-2 p-6">
@@ -33,19 +75,20 @@ export function QuoteCard({ slippage, hasAmount }: { slippage: Slippage; hasAmou
           <h2 id="quote-title" className="text-lg font-semibold">
             Quote details
           </h2>
-          <span className="text-info text-xs font-medium tracking-wide uppercase">Unavailable</span>
+          <span className="text-info text-xs font-medium tracking-wide uppercase">
+            {quoteBadge(quote)}
+          </span>
         </div>
-        <p className="text-muted-foreground text-xs">{hint(hasAmount)}</p>
-        <Rows
-          labels={['Exchange rate', 'Minimum received', 'Price impact', 'Network fee']}
-          className="text-sm"
-        />
+        <StateText quote={quote} hasAmount={hasAmount} />
+        <Rows labels={FIGURES} values={quoteFigures(quote, from, to)} className="text-sm" />
         <div className="border-t pt-2">
           <SlippageControl slippage={slippage} />
         </div>
         <div className="bg-secondary flex flex-col gap-1.5 rounded-md border px-3 py-2.5">
           <p className="text-sm font-semibold">Route &amp; provider</p>
-          <p className="text-muted-foreground text-xs font-medium">Not available yet</p>
+          <p className="text-muted-foreground text-xs font-medium break-words">
+            Uniswap · {routeText(quote)}
+          </p>
         </div>
       </Card>
     </section>
@@ -53,13 +96,19 @@ export function QuoteCard({ slippage, hasAmount }: { slippage: Slippage; hasAmou
 }
 
 /** The mobile design puts a shorter version inside the swap card. */
-export function CompactQuote({ slippage, hasAmount }: { slippage: Slippage; hasAmount: boolean }) {
+export function CompactQuote({ quote, slippage, hasAmount, from, to }: QuoteProps) {
   return (
     <div className="bg-secondary flex flex-col gap-2 rounded-md border p-3">
-      <p className="text-muted-foreground text-xs">{hint(hasAmount)}</p>
-      <Rows labels={['Exchange rate', 'Price impact', 'Network fee']} className="text-xs" />
+      <StateText quote={quote} hasAmount={hasAmount} />
+      <Rows
+        labels={['Exchange rate', 'Price impact', 'Network fee']}
+        values={quoteFigures(quote, from, to)}
+        className="text-xs"
+      />
       <SlippageControl slippage={slippage} compact />
-      <p className="text-muted-foreground text-xs font-medium">Route: not available yet</p>
+      <p className="text-muted-foreground text-xs font-medium break-words">
+        Route: {routeText(quote)}
+      </p>
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { WalletMenu } from '@/features/wallet/wallet-menu';
 import type { Slippage } from './slippage-control';
 import { ReviewDialog } from './swap-review';
 import type { SwapForm } from './use-swap-form';
+import type { SwapExecution } from './use-swap-execution';
+import type { SwapQuoteState } from './use-swap-quote';
 
 const FULL = 'h-12 w-full lg:h-12';
 
@@ -29,12 +31,16 @@ export function reviewBlocker(form: SwapForm, slippage: Slippage): string | unde
 export function SwapAction({
   form,
   slippage,
+  quote,
+  execution,
   dialogOpen,
   onDialogOpenChange,
   onOpenScreen,
 }: {
   form: SwapForm;
   slippage: Slippage;
+  quote: SwapQuoteState;
+  execution: SwapExecution;
   dialogOpen: boolean;
   onDialogOpenChange: (open: boolean) => void;
   onOpenScreen: () => void;
@@ -54,20 +60,32 @@ export function SwapAction({
     );
   }
 
+  // An expired quote can be reviewed, and is refreshed there.
+  const ready = quote.status === 'ready';
+  let label = 'Review swap';
+  if (quote.status === 'loading') label = 'Getting quote…';
+  else if (!ready) label = 'No quote available';
+
   return (
     <>
       <div className="flex flex-col gap-2 lg:hidden">
-        <Button className={FULL} onClick={onOpenScreen}>
-          Review swap
+        <Button className={FULL} disabled={!ready} onClick={onOpenScreen}>
+          {label}
         </Button>
-        <p className="text-muted-foreground text-center text-xs">Review only. Nothing is sent.</p>
+        <p className="text-muted-foreground text-center text-xs">
+          Nothing is sent until you confirm in your wallet.
+        </p>
       </div>
       <ReviewDialog
         form={form}
         slippage={slippage}
+        quote={quote}
+        execution={execution}
         open={dialogOpen}
         onOpenChange={onDialogOpenChange}
         triggerClassName={FULL}
+        triggerLabel={label}
+        triggerDisabled={!ready}
       />
     </>
   );

@@ -1,8 +1,11 @@
 import {
   BaseError,
   ContractFunctionRevertedError,
+  ExecutionRevertedError,
+  HttpRequestError,
   InsufficientFundsError,
   ResourceUnavailableRpcError,
+  TimeoutError,
   UserRejectedRequestError,
 } from 'viem';
 import { NETWORK_NAME } from '@/lib/constants';
@@ -33,8 +36,14 @@ export function isUserRejection(error: unknown): boolean {
   return Boolean(find(error, (cause) => codeOf(cause) === UserRejectedRequestError.code));
 }
 
+/** A check before sending failed. Its message is written for the user. */
+export class TransactionCheckError extends Error {
+  override name = 'TransactionCheckError';
+}
+
 /** Raw error messages are never shown to users. */
 export function transactionErrorMessage(error: unknown): string {
+  if (error instanceof TransactionCheckError) return error.message;
   const revert = find(error, (cause) => cause instanceof ContractFunctionRevertedError);
   if (revert instanceof ContractFunctionRevertedError) {
     const message = REVERT_MESSAGES[revert.data?.errorName ?? ''];
@@ -42,6 +51,12 @@ export function transactionErrorMessage(error: unknown): string {
   }
   if (find(error, (cause) => cause instanceof InsufficientFundsError)) {
     return 'Not enough Sepolia ETH to pay for gas.';
+  }
+  if (find(error, (cause) => cause instanceof ExecutionRevertedError)) {
+    return 'The transaction would fail on-chain, so it was not sent. Refresh and try again.';
+  }
+  if (find(error, (cause) => cause instanceof HttpRequestError || cause instanceof TimeoutError)) {
+    return `The ${NETWORK_NAME} RPC did not respond. Try again.`;
   }
   if (find(error, (cause) => codeOf(cause) === ResourceUnavailableRpcError.code)) {
     return 'A request is already open. Open your wallet to continue.';

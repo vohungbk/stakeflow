@@ -17,6 +17,7 @@ const MAX_CLIENTS = 10_000;
  */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
+  protected readonly maxRequests: number = MAX_REQUESTS;
   private readonly clients = new Map<string, { start: number; count: number }>();
 
   canActivate(context: ExecutionContext): boolean {
@@ -32,7 +33,7 @@ export class RateLimitGuard implements CanActivate {
     }
 
     entry.count += 1;
-    if (entry.count <= MAX_REQUESTS) return true;
+    if (entry.count <= this.maxRequests) return true;
 
     throw new HttpException(
       {

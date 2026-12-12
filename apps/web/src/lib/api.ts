@@ -35,13 +35,14 @@ export function apiPost<T extends z.ZodType>(
   path: string,
   body: unknown,
   schema: T,
+  signal?: AbortSignal,
 ): Promise<z.output<T>> {
   const init = {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   };
-  return request(path, schema, init);
+  return request(path, schema, init, signal);
 }
 
 async function request<T extends z.ZodType>(

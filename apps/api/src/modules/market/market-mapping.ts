@@ -10,6 +10,7 @@ import type { SupportedAsset } from '@stakeflow/shared';
  * Not listed on purpose:
  * - `sfSTK` and `sfRWD` are Sepolia test tokens with no market listing. They are reported as
  *   `unavailable`, never priced as another asset.
+ * - Sepolia test `USDC` has no value, so it is not priced as mainnet USDC.
  */
 export interface MarketMapping {
   provider: 'coingecko';

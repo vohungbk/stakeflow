@@ -39,6 +39,11 @@ const envSchema = z
     INDEXER_POLL_INTERVAL_MS: integer(1000, 600_000, 12_000),
     INDEXER_CONFIRMATIONS: integer(0, 1000, 12),
 
+    // Swap quotes (Uniswap API). Without a key the swap endpoints answer SWAP_UNAVAILABLE.
+    // Secret. It is only sent to the provider and never returned or logged.
+    UNISWAP_API_KEY: blankAsUnset(z.string().trim().min(1).optional()),
+    UNISWAP_REQUEST_TIMEOUT_MS: integer(1000, 60_000, 8000),
+
     // Market data (CoinGecko). It works without a key at a low rate limit.
     // Secret. It is only sent to the provider and never returned or logged.
     COINGECKO_API_KEY: blankAsUnset(z.string().trim().min(1).optional()),

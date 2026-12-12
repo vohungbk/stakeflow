@@ -9,8 +9,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { readiness, useWallet } from '@/features/wallet/use-wallet';
 import { formatTokenAmount } from '@/lib/format';
+import { outputText, quoteBadge } from './quote-figures';
 import { TokenSelector } from './token-selector';
 import type { Side, SwapForm } from './use-swap-form';
+import type { SwapQuoteState } from './use-swap-quote';
 
 // The field shows focus and errors as one box. The input inside it draws no frame of its own.
 const FIELD =
@@ -53,11 +55,13 @@ function BalanceText({ form }: { form: SwapForm }) {
 /** `details` is the quote block that the mobile design puts inside the card. */
 export function SwapCard({
   form,
+  quote,
   details,
   action,
   onSelectToken,
 }: {
   form: SwapForm;
+  quote: SwapQuoteState;
   details: ReactNode;
   action: ReactNode;
   onSelectToken: (side: Side) => void;
@@ -76,7 +80,7 @@ export function SwapCard({
           </h2>
           <span className="text-muted-foreground text-xs font-medium lg:hidden">Sepolia</span>
           <Badge variant="info" className="hidden uppercase lg:inline-flex">
-            No live quote
+            {quoteBadge(quote)}
           </Badge>
         </div>
 
@@ -138,12 +142,11 @@ export function SwapCard({
             <span className="text-muted-foreground text-xs lg:text-sm">Estimated output</span>
           </div>
           <div className={FIELD}>
-            {/* There is no quote source yet, so the output stays empty. */}
             <Input
               id="swap-to"
               readOnly
-              value=""
-              placeholder="—"
+              value={outputText(quote, form.to)}
+              placeholder={quote.status === 'loading' ? 'Loading…' : '—'}
               className={AMOUNT}
               aria-describedby="swap-to-value"
             />
@@ -160,7 +163,7 @@ export function SwapCard({
         <p className="text-muted-foreground hidden text-sm lg:block">
           {network === 'disconnected' ? 'Connect a wallet to check your balances. ' : null}
           {network === 'wrong-network' ? 'Switch to Sepolia to check your balances. ' : null}
-          Swaps are not available yet. No transaction is sent.
+          Swaps use Uniswap on Sepolia, with test tokens only.
         </p>
         <p className="text-info hidden text-xs font-medium lg:block">
           Next: Select Token · Approve Token · Swap

@@ -31,7 +31,7 @@ const INITIAL: Selection = {
   amount: '',
 };
 
-/** Client state of the swap form. It reads balances only and sends nothing. */
+/** Client state of the swap form. It reads balances only and sends nothing itself. */
 export function useSwapForm() {
   const wallet = useWallet();
   const portfolio = usePortfolioAssets();
@@ -79,6 +79,9 @@ export function useSwapForm() {
     insufficient,
     refetchBalances: portfolio.refetch,
     setAmount: (amount: string) => setSelection((current) => ({ ...current, amount })),
+    /** Empties the field after a swap, unless another amount was typed in the meantime. */
+    clearAmount: (spent: string) =>
+      setSelection((current) => (current.amount === spent ? { ...current, amount: '' } : current)),
     /** Undefined while there is no balance to fill in. */
     setMax:
       from && fromBalance.status === 'ready' && fromBalance.value > 0n

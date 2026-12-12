@@ -28,7 +28,7 @@ One entry per asset, in display order. An asset with no price does not fail the 
 
 ## Mapping
 
-`market-mapping.ts` links a registry asset ID to a CoinGecko coin ID. Only native ETH (`ethereum`) is mapped. `sfSTK` and `sfRWD` are Sepolia test tokens with no listing, so they stay `unavailable`. Add a mapping only after the listing is verified by coin ID and, for a token, by contract address. Sepolia ETH has no market value: its price is the ETH reference price.
+`market-mapping.ts` links a registry asset ID to a CoinGecko coin ID. Only native ETH (`ethereum`) is mapped. `sfSTK` and `sfRWD` are Sepolia test tokens with no listing, so they stay `unavailable`. So does Sepolia test `USDC`, which has no value. Add a mapping only after the listing is verified by coin ID and, for a token, by contract address. Sepolia ETH has no market value: its price is the ETH reference price.
 
 ## Cache and limits
 

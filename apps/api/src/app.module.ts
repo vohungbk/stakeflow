@@ -6,6 +6,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { IndexerModule } from './modules/indexer/indexer.module.js';
 import { MarketModule } from './modules/market/market.module.js';
 import { PortfolioModule } from './modules/portfolio/portfolio.module.js';
+import { SwapModule } from './modules/swap/swap.module.js';
 import { TransactionsModule } from './modules/transactions/transactions.module.js';
 
 @Module({
@@ -17,6 +18,7 @@ import { TransactionsModule } from './modules/transactions/transactions.module.j
     TransactionsModule,
     MarketModule,
     PortfolioModule,
+    SwapModule,
     HealthModule,
   ],
 })

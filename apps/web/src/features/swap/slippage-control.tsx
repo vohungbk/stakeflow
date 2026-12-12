@@ -15,7 +15,7 @@ const customPercent = z
   .regex(/^\d+(\.\d{1,2})?$/)
   .refine((text) => Number(text) > 0 && Number(text) <= MAX_PERCENT);
 
-/** The chosen tolerance. It is kept for the later quote integration and is not applied to anything. */
+/** The chosen tolerance. It is part of every quote request. */
 export function useSlippage() {
   const [choice, setChoice] = useState('0.5');
   const [custom, setCustom] = useState('');

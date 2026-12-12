@@ -15,7 +15,13 @@ export type TransactionRequest =
       amount: bigint;
       summary: string;
     }
-  | { kind: 'claim' | 'pause' | 'unpause'; summary: string };
+  | { kind: 'claim' | 'pause' | 'unpause'; summary: string }
+  /** The swap feature checks these itself and returns the call that opens the wallet. */
+  | {
+      kind: 'approveSwap' | 'swap';
+      summary: string;
+      prepare: () => Promise<() => Promise<`0x${string}`>>;
+    };
 
 /** Token errors can come through the staking contract, so both sets are needed to decode them. */
 const stakingWithTokenErrors = [...stakingAbi, ...tokenAbi.filter((item) => item.type === 'error')];
@@ -37,6 +43,9 @@ async function prepare(
   const staking = { address: deployment.staking, abi: stakingWithTokenErrors };
 
   switch (request.kind) {
+    case 'approveSwap':
+    case 'swap':
+      return request.prepare();
     case 'approve':
     case 'approveReward': {
       const call = {
