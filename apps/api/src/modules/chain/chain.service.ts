@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { stakeFlowStakingAbi } from '@stakeflow/contracts';
+import { mockErc20Abi, stakeFlowStakingAbi } from '@stakeflow/contracts';
 import { createPublicClient, getAbiItem, http, type PublicClient } from 'viem';
 import { sepolia } from 'viem/chains';
 import { ENV } from '../config/config.module.js';
@@ -43,6 +43,38 @@ export class ChainService {
   async getBlock(blockNumber: bigint): Promise<BlockHeader> {
     const { number, hash, timestamp } = await this.rpc.getBlock({ blockNumber });
     return { number, hash, timestamp };
+  }
+
+  getNativeBalance(address: `0x${string}`, blockNumber: bigint): Promise<bigint> {
+    return this.rpc.getBalance({ address, blockNumber });
+  }
+
+  /**
+   * `balanceOf`, `name`, `symbol` and `decimals` of each token in one multicall at one block.
+   * Each call fails on its own.
+   */
+  async getTokenReads(
+    tokens: readonly `0x${string}`[],
+    account: `0x${string}`,
+    blockNumber: bigint,
+  ) {
+    if (tokens.length === 0) return [];
+
+    const results = await this.rpc.multicall({
+      allowFailure: true,
+      blockNumber,
+      contracts: tokens.flatMap((address) => {
+        const base = { address, abi: mockErc20Abi } as const;
+        return [
+          { ...base, functionName: 'balanceOf', args: [account] },
+          { ...base, functionName: 'name' },
+          { ...base, functionName: 'symbol' },
+          { ...base, functionName: 'decimals' },
+        ] as const;
+      }),
+    });
+
+    return tokens.map((_, index) => results.slice(index * 4, (index + 1) * 4));
   }
 
   async getFinalizedBlockNumber(): Promise<bigint> {

@@ -1,7 +1,12 @@
 // Pure module. Allocation of the priced part of a portfolio, from the M5.4 valuation.
 
-import { parseDecimal, shareInBasisPoints, sumDecimals, formatDecimal } from '../decimal';
-import type { PortfolioValuation } from '../valuation-types';
+import {
+  formatDecimal,
+  parseDecimal,
+  shareInBasisPoints,
+  sumDecimals,
+  type PortfolioValuation,
+} from '@stakeflow/shared';
 
 export interface AllocationSlice {
   assetId: string;

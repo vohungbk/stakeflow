@@ -9,8 +9,8 @@ Wallet balances of the supported assets. Read-only.
 - No backend change, no endpoint, no database table. The data is live on-chain state and needs no
   persistence. Add an API only when a use case needs data the chain cannot give (for example
   prices or history, M5.2 and later).
-- The asset model (`types.ts`) stays in the web app until an endpoint needs it. Then move it to
-  `@stakeflow/shared` with a Zod schema.
+- The asset model moved to `@stakeflow/shared` (`src/portfolio/`) in M5.6, when the API started
+  to take history snapshots.
 
 ## Model
 
@@ -48,8 +48,8 @@ Add it to the Wagmi config, then to `SUPPORTED_ASSETS` in `assets.ts`.
 
 # Portfolio valuation (M5.4)
 
-`usePortfolioValuation()` returns the USD valuation of the connected wallet. Pure logic is in
-`valuation.ts` and `decimal.ts`. Types are in `valuation-types.ts`.
+`usePortfolioValuation()` returns the USD valuation of the connected wallet. Pure logic and types
+are in `packages/shared/src/portfolio/`. M5.6 history snapshots use the same code in the API.
 
 ## Decision: aggregation in the web app, no new endpoint
 

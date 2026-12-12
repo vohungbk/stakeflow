@@ -1,14 +1,14 @@
 // Pure module. Combines balances (M5.1), registry assets (M5.2) and prices (M5.3).
 
-import type { MarketPrice } from '@stakeflow/shared';
+import type { MarketPrice } from '../market.js';
 import {
   formatDecimal,
   multiplyAmountByPrice,
   parseDecimal,
   sumDecimals,
   type Decimal,
-} from './decimal';
-import type { PortfolioAssetResult } from './types';
+} from './decimal.js';
+import type { PortfolioAssetResult } from './types.js';
 import type {
   ChainValuation,
   PortfolioValuation,
@@ -18,7 +18,7 @@ import type {
   ValuationCounts,
   ValuationFreshness,
   ValuationReason,
-} from './valuation-types';
+} from './valuation-types.js';
 
 /**
  * A price older than this is stale, even when the API still called it fresh (for example a page

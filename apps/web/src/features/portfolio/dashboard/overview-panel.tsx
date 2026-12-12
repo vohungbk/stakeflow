@@ -1,17 +1,23 @@
-import { LineChart, TriangleAlert } from 'lucide-react';
+import {
+  HISTORY_RANGES,
+  formatUsd,
+  type HistoryRange,
+  type PortfolioValuation,
+} from '@stakeflow/shared';
+import { TriangleAlert } from 'lucide-react';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { UNAVAILABLE } from '@/lib/constants';
-import { formatUsd } from '../decimal';
-import type { PortfolioValuation } from '../valuation-types';
-
-const RANGES = ['1D', '1W', '1M', '1Y', 'ALL'] as const;
+import { cn } from '@/lib/utils';
+import { PerformanceChart } from '../history/performance-chart';
 
 /**
  * Total from the M5.4 valuation. It never adds anything itself. With stale prices the total is the
  * provisional one and it is labeled.
  */
 export function OverviewPanel({ valuation }: { valuation: PortfolioValuation }) {
-  const { counts, completeness, freshness } = valuation;
+  const [range, setRange] = useState<HistoryRange>('1D');
+  const { counts, completeness, freshness, walletAddress, chainId } = valuation;
   const hasStale = freshness === 'stale' || freshness === 'partially-stale';
   const total = hasStale ? valuation.provisionalTotalUsd : valuation.totalValuedUsd;
   const unvalued = counts.unpriced + counts.error;
@@ -60,17 +66,23 @@ export function OverviewPanel({ valuation }: { valuation: PortfolioValuation }) 
 
         <div
           role="group"
-          aria-label="Time range. Available when portfolio history exists."
+          aria-label="Time range"
           className="bg-secondary flex rounded-md border p-px"
         >
-          {RANGES.map((range) => (
+          {HISTORY_RANGES.map((item) => (
             <button
-              key={range}
+              key={item}
               type="button"
-              disabled
-              className="text-disabled-foreground h-8 w-12 text-xs font-medium"
+              aria-pressed={item === range}
+              onClick={() => setRange(item)}
+              className={cn(
+                'h-8 w-12 rounded-[5px] text-xs font-medium',
+                item === range
+                  ? 'bg-selected text-selected-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
             >
-              {range}
+              {item}
             </button>
           ))}
         </div>
@@ -93,15 +105,13 @@ export function OverviewPanel({ valuation }: { valuation: PortfolioValuation }) 
         </p>
       ) : null}
 
-      {/* Keeps the chart area from the design for portfolio history (M5.6). */}
-      <div className="flex min-h-36 flex-1 flex-col items-center justify-center gap-2 rounded-md border border-dashed p-4 text-center">
-        <LineChart className="text-muted-foreground size-6" aria-hidden />
-        <p className="text-sm font-semibold">Performance history is not available yet</p>
-        <p className="text-muted-foreground max-w-sm text-xs">
-          StakeFlow does not record past portfolio values. The chart appears when real history is
-          available.
-        </p>
-      </div>
+      {/* Another wallet or chain remounts the chart, so nothing carries over. */}
+      <PerformanceChart
+        key={`${chainId}:${walletAddress}`}
+        wallet={walletAddress}
+        chainId={chainId}
+        range={range}
+      />
 
       <p className="text-muted-foreground text-xs">
         Sepolia assets are for testing and have no real monetary value.

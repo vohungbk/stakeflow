@@ -13,5 +13,6 @@ import { InMemoryPriceCache, PRICE_CACHE } from './price-cache.js';
     // Replace this provider to use a shared cache.
     { provide: PRICE_CACHE, useFactory: () => new InMemoryPriceCache() },
   ],
+  exports: [MarketService],
 })
 export class MarketModule {}

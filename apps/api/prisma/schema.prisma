@@ -1,5 +1,6 @@
-// The database is an indexed read model of contract events (ADR 0004).
-// It can be rebuilt from the chain. It holds no balances, rewards or permissions.
+// The indexed tables are a read model of contract events (ADR 0004) and can be rebuilt from the
+// chain. The portfolio history tables are different: they record what was observed at a point in
+// time, cannot be rebuilt, and are never read as the current balance.
 
 generator client {
   provider     = "prisma-client"
@@ -61,4 +62,81 @@ model IndexerCheckpoint {
 
   @@id([chainId, contractAddress])
   @@map("indexer_checkpoints")
+}
+
+enum SnapshotCompleteness {
+  complete
+  partial
+  none
+
+  @@map("snapshot_completeness")
+}
+
+// A wallet that asked for history collection. Addresses are public data. No keys are stored.
+model TrackedWallet {
+  chainId        Int       @map("chain_id")
+  walletAddress  String    @map("wallet_address") @db.VarChar(42)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  nextAttemptAt  DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  // Failures in a row within the current interval.
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lastAttemptAt  DateTime? @map("last_attempt_at") @db.Timestamptz(3)
+  lastSuccessAt  DateTime? @map("last_success_at") @db.Timestamptz(3)
+  // Error of the last attempt, without URLs. Empty after a success.
+  lastError      String?   @map("last_error")
+
+  @@id([chainId, walletAddress])
+  @@index([chainId, nextAttemptAt])
+  @@map("tracked_wallets")
+}
+
+// One observed valuation. Rows are inserted once and never updated.
+model PortfolioSnapshot {
+  id                   BigInt               @id @default(autoincrement())
+  chainId              Int                  @map("chain_id")
+  walletAddress        String               @map("wallet_address") @db.VarChar(42)
+  // Start of the collection interval, UTC. One snapshot per wallet and interval.
+  intervalStart        DateTime             @map("interval_start") @db.Timestamptz(3)
+  takenAt              DateTime             @map("taken_at") @db.Timestamptz(3)
+  // Block of the balance reads.
+  blockNumber          BigInt               @map("block_number")
+  // USD values are exact decimal strings. The total is null when nothing could be valued.
+  totalValueUsd        String?              @map("total_value_usd")
+  staleValueUsd        String               @map("stale_value_usd")
+  completeness         SnapshotCompleteness
+  // fresh, partially-stale or stale. Null when nothing was priced.
+  freshness            String?
+  assetCount           Int                  @map("asset_count")
+  pricedCount          Int                  @map("priced_count")
+  unpricedCount        Int                  @map("unpriced_count")
+  oldestPriceUpdatedAt DateTime?            @map("oldest_price_updated_at") @db.Timestamptz(3)
+
+  assets PortfolioSnapshotAsset[]
+
+  @@unique([chainId, walletAddress, intervalStart])
+  @@index([chainId, walletAddress, takenAt])
+  @@map("portfolio_snapshots")
+}
+
+model PortfolioSnapshotAsset {
+  snapshotId      BigInt    @map("snapshot_id")
+  // Registry asset ID: <chainId>:native or <chainId>:<lowercase address>.
+  assetId         String    @map("asset_id")
+  contractAddress String?   @map("contract_address") @db.VarChar(42)
+  symbol          String
+  decimals        Int
+  // uint256, smallest unit.
+  rawBalance      Decimal   @map("raw_balance") @db.Decimal(78, 0)
+  priceUsd        String?   @map("price_usd")
+  valueUsd        String?   @map("value_usd")
+  // valued, stale or unpriced.
+  status          String
+  // Why there is no price, or why it is old.
+  reason          String?
+  priceUpdatedAt  DateTime? @map("price_updated_at") @db.Timestamptz(3)
+
+  snapshot PortfolioSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@id([snapshotId, assetId])
+  @@map("portfolio_snapshot_assets")
 }

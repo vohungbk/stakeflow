@@ -1,20 +1,20 @@
 'use client';
 
+import {
+  nativeAssetResult,
+  tokenAssetResult,
+  type CallResult,
+  type PortfolioAssetDefinition,
+  type PortfolioAssetResult,
+  type PortfolioState,
+} from '@stakeflow/shared';
 import { useCallback, useMemo } from 'react';
-import { formatUnits, getAddress } from 'viem';
+import { getAddress } from 'viem';
 import { useBalance, useReadContracts } from 'wagmi';
 import { CONTRACT_SCOPE, READ_STALE_TIME } from '@/features/contracts/query';
 import { useWallet } from '@/features/wallet/use-wallet';
 import { tokenAbi } from '@/lib/contracts';
 import { isSupportedChain, supportedAssets, type ConfiguredChainId } from './assets';
-import { checkTokenMetadata } from './metadata';
-import type {
-  PortfolioAsset,
-  PortfolioAssetDefinition,
-  PortfolioAssetResult,
-  PortfolioState,
-} from './types';
-
 /** Calls per token, in order: balanceOf, name, symbol, decimals. */
 const CALLS_PER_TOKEN = 4;
 
@@ -137,26 +137,15 @@ export function usePortfolioAssets() {
   };
 }
 
+/** A read that is still pending is `loading`, not a failure. */
 function nativeResult(
   definition: PortfolioAssetDefinition,
   account: `0x${string}`,
   query: { data?: { value: bigint }; isPending: boolean },
 ): PortfolioAssetResult {
-  const { data, isPending } = query;
-  if (!data) {
-    return isPending
-      ? { status: 'loading', definition }
-      : { status: 'error', definition, reason: 'read-failed' };
-  }
-  // Native metadata is the registry value, which comes from the chain definition.
-  return {
-    status: 'ready',
-    definition,
-    asset: buildAsset(definition, account, data.value, { status: 'verified', source: 'chain' }),
-  };
+  if (!query.data && query.isPending) return { status: 'loading', definition };
+  return nativeAssetResult(definition, account, query.data?.value);
 }
-
-type CallResult = { status: 'success'; result: unknown } | { status: 'failure'; error: Error };
 
 function tokenResult(
   definition: PortfolioAssetDefinition,
@@ -169,45 +158,5 @@ function tokenResult(
       ? { status: 'loading', definition }
       : { status: 'error', definition, reason: 'read-failed' };
   }
-
-  const [balance, name, symbol, decimals] = results;
-  if (balance?.status !== 'success' || typeof balance.result !== 'bigint') {
-    return { status: 'error', definition, reason: 'read-failed' };
-  }
-
-  const metadata = checkTokenMetadata(definition, { name, symbol, decimals });
-  // The balance is formatted with the registry decimals, so the contract must confirm them.
-  if (metadata.onchain.decimals !== definition.decimals) {
-    return { status: 'error', definition, reason: 'decimals-unverified' };
-  }
-
-  return {
-    status: 'ready',
-    definition,
-    asset: buildAsset(definition, account, balance.result, metadata),
-  };
-}
-
-function buildAsset(
-  definition: PortfolioAssetDefinition,
-  account: `0x${string}`,
-  value: bigint,
-  metadata: PortfolioAsset['metadata'],
-): PortfolioAsset {
-  return {
-    id: definition.id,
-    chainId: definition.chainId,
-    walletAddress: account,
-    contractAddress: definition.contractAddress,
-    isNative: definition.isNative,
-    assetType: definition.type,
-    symbol: definition.symbol,
-    name: definition.name,
-    displayName: definition.displayName,
-    decimals: definition.decimals,
-    order: definition.order,
-    metadata,
-    rawBalance: value.toString(),
-    formattedBalance: formatUnits(value, definition.decimals),
-  };
+  return tokenAssetResult(definition, account, results);
 }

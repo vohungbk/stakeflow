@@ -22,9 +22,32 @@ export class ApiRequestError extends Error {
 }
 
 /** A GET request whose body must match `schema`. */
-export async function apiGet<T extends z.ZodType>(
+export function apiGet<T extends z.ZodType>(
   path: string,
   schema: T,
+  signal?: AbortSignal,
+): Promise<z.output<T>> {
+  return request(path, schema, {}, signal);
+}
+
+/** A POST request with a JSON body, whose answer must match `schema`. */
+export function apiPost<T extends z.ZodType>(
+  path: string,
+  body: unknown,
+  schema: T,
+): Promise<z.output<T>> {
+  const init = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  };
+  return request(path, schema, init);
+}
+
+async function request<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  init: RequestInit,
   signal?: AbortSignal,
 ): Promise<z.output<T>> {
   const timeout = AbortSignal.timeout(10_000);
@@ -32,6 +55,7 @@ export async function apiGet<T extends z.ZodType>(
 
   try {
     response = await fetch(`${env.apiUrl}${path}`, {
+      ...init,
       cache: 'no-store',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });

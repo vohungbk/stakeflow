@@ -1,10 +1,9 @@
 'use client';
 
+import { valuePortfolio, type PortfolioValuation } from '@stakeflow/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMarketPrices } from '@/features/market';
 import { usePortfolioAssets } from './use-portfolio-assets';
-import { valuePortfolio } from './valuation';
-import type { PortfolioValuation } from './valuation-types';
 
 /** The valuation re-checks price age this often. It is a local timer and makes no request. */
 const AGE_CHECK_MS = 60_000;

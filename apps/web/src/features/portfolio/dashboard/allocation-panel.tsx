@@ -1,32 +1,46 @@
-import { PieChart } from 'lucide-react';
+import { formatUsd, type PortfolioValuation } from '@stakeflow/shared';
+import { PieChart as PieChartIcon } from 'lucide-react';
+import { Pie, PieChart, Tooltip, type TooltipContentProps } from 'recharts';
 import { EmptyState } from '@/components/states/empty-state';
-import type { PortfolioValuation } from '../valuation-types';
-import { formatUsd } from '../decimal';
-import { allocate, formatShare } from './allocation';
+import { allocate, formatShare, type AllocationSlice } from './allocation';
 
 /** One color per slice, shared by the donut and the legend. */
 const COLORS = [
-  { stroke: 'stroke-primary', dot: 'bg-primary' },
-  { stroke: 'stroke-info', dot: 'bg-info' },
-  { stroke: 'stroke-success', dot: 'bg-success' },
-  { stroke: 'stroke-warning', dot: 'bg-warning' },
+  { fill: 'var(--primary)', dot: 'bg-primary' },
+  { fill: 'var(--info)', dot: 'bg-info' },
+  { fill: 'var(--success)', dot: 'bg-success' },
+  { fill: 'var(--warning)', dot: 'bg-warning' },
 ] as const;
 
 const SIZE = 124;
-const STROKE = 22;
-const RADIUS = (SIZE - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const RING = 22;
+
+/** Stays within the donut, so it never leaves the card: one short line for each value. */
+function SliceTooltip({ active, payload }: TooltipContentProps) {
+  const slice = (payload?.[0]?.payload as { slice: AllocationSlice } | undefined)?.slice;
+  if (!active || !slice) return null;
+
+  return (
+    <p className="bg-popover text-popover-foreground flex flex-col rounded-md border px-2 py-1 text-xs whitespace-nowrap tabular-nums">
+      <span>{slice.symbol}</span>
+      <span className="text-muted-foreground">{formatShare(slice.basisPoints)}</span>
+      <span className="font-semibold">{formatUsd(slice.valueUsd)}</span>
+    </p>
+  );
+}
 
 export function AllocationPanel({ valuation }: { valuation: PortfolioValuation }) {
   const { slices, excludedCount } = allocate(valuation);
 
-  const arcs = slices.map((slice, index) => ({
+  const items = slices.map((slice, index) => ({
     slice,
     color: COLORS[index % COLORS.length]!,
-    length: (slice.basisPoints / 10_000) * CIRCUMFERENCE,
-    offset: slices
-      .slice(0, index)
-      .reduce((sum, previous) => sum + (previous.basisPoints / 10_000) * CIRCUMFERENCE, 0),
+  }));
+  // The share in basis points is only the size of the arc. Shown values come from the slice.
+  const arcs = items.map(({ slice, color }) => ({
+    slice,
+    value: slice.basisPoints,
+    fill: color.fill,
   }));
 
   return (
@@ -45,45 +59,39 @@ export function AllocationPanel({ valuation }: { valuation: PortfolioValuation }
 
       {slices.length === 0 ? (
         <EmptyState
-          icon={PieChart}
+          icon={PieChartIcon}
           title="No valued assets"
           description="Allocation appears when the wallet holds an asset that has a market price."
         />
       ) : (
         <>
           <div className="flex justify-center">
-            <div className="relative size-31">
-              <svg
-                width={SIZE}
-                height={SIZE}
-                viewBox={`0 0 ${SIZE} ${SIZE}`}
-                role="img"
-                aria-label={`Allocation of ${slices.length} priced ${slices.length === 1 ? 'asset' : 'assets'}`}
-                className="-rotate-90"
-              >
-                <circle
-                  cx={SIZE / 2}
-                  cy={SIZE / 2}
-                  r={RADIUS}
-                  fill="none"
-                  strokeWidth={STROKE}
-                  className="stroke-secondary"
+            <div
+              role="img"
+              aria-label={`Allocation of ${slices.length} priced ${slices.length === 1 ? 'asset' : 'assets'}`}
+              className="relative size-31"
+            >
+              <PieChart width={SIZE} height={SIZE} accessibilityLayer={false}>
+                <Pie
+                  data={arcs}
+                  dataKey="value"
+                  innerRadius={SIZE / 2 - RING}
+                  outerRadius={SIZE / 2}
+                  // Clockwise from the top.
+                  startAngle={90}
+                  endAngle={-270}
+                  stroke="none"
+                  rootTabIndex={-1}
+                  isAnimationActive={false}
                 />
-                {arcs.map(({ slice, color, length, offset: start }) => (
-                  <circle
-                    key={slice.assetId}
-                    cx={SIZE / 2}
-                    cy={SIZE / 2}
-                    r={RADIUS}
-                    fill="none"
-                    strokeWidth={STROKE}
-                    strokeDasharray={`${length} ${CIRCUMFERENCE - length}`}
-                    strokeDashoffset={-start}
-                    className={color.stroke}
-                  />
-                ))}
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                {/* Above the center label, which is a later element. */}
+                <Tooltip
+                  content={SliceTooltip}
+                  isAnimationActive={false}
+                  wrapperStyle={{ zIndex: 10 }}
+                />
+              </PieChart>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-2xl font-semibold">{slices.length}</span>
                 <span className="text-muted-foreground text-xs">Priced</span>
               </div>
@@ -91,18 +99,24 @@ export function AllocationPanel({ valuation }: { valuation: PortfolioValuation }
           </div>
 
           <ul className="flex flex-col gap-2">
-            {arcs.map(({ slice, color }) => (
-              <li key={slice.assetId} className="flex items-center gap-3 text-sm">
+            {items.map(({ slice, color }) => (
+              // In a narrow column the numbers move under the name, so the name is never hidden.
+              <li
+                key={slice.assetId}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+              >
                 <span aria-hidden className={`size-2 shrink-0 rounded-full ${color.dot}`} />
-                <span className="min-w-0 flex-1 truncate">
+                <span className="min-w-24 flex-1 break-words">
                   {slice.name}
                   {slice.isStale ? <span className="text-warning"> (stale)</span> : null}
                 </span>
-                <span className="text-muted-foreground tabular-nums">
-                  {formatShare(slice.basisPoints)}
-                </span>
-                <span className="w-24 text-right font-semibold tabular-nums">
-                  {formatUsd(slice.valueUsd)}
+                <span className="ml-auto flex flex-wrap justify-end gap-x-3">
+                  <span className="text-muted-foreground tabular-nums">
+                    {formatShare(slice.basisPoints)}
+                  </span>
+                  <span className="min-w-20 text-right font-semibold tabular-nums">
+                    {formatUsd(slice.valueUsd)}
+                  </span>
                 </span>
               </li>
             ))}

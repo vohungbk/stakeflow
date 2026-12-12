@@ -1,4 +1,4 @@
-import type { MarketPriceReason, QuoteCurrency } from '@stakeflow/shared';
+import type { MarketPriceReason, QuoteCurrency } from '../market.js';
 
 /**
  * Portfolio valuation model (M5.4). Amounts and prices are decimal strings, never JavaScript

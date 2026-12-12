@@ -54,6 +54,17 @@ const envSchema = z
     MARKET_CACHE_TTL_SECONDS: integer(5, 3600, 60),
     // A price whose provider update is older than this is marked stale.
     MARKET_STALE_AFTER_SECONDS: integer(30, 86_400, 900),
+
+    // Portfolio history (M5.6). Run exactly one instance with it enabled.
+    HISTORY_ENABLED: blankAsUnset(z.stringbool().default(false)),
+    // One snapshot per tracked wallet and interval.
+    HISTORY_INTERVAL_SECONDS: integer(60, 86_400, 3600),
+    // Registration is public, so the number of tracked wallets is capped.
+    HISTORY_MAX_WALLETS: integer(1, 10_000, 100),
+  })
+  .refine((env) => !env.HISTORY_ENABLED || env.SEPOLIA_RPC_URL, {
+    path: ['SEPOLIA_RPC_URL'],
+    message: 'Required when HISTORY_ENABLED is true',
   })
   .refine((env) => !env.INDEXER_ENABLED || env.SEPOLIA_RPC_URL, {
     path: ['SEPOLIA_RPC_URL'],

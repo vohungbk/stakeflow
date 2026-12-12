@@ -41,3 +41,4 @@ This is not a schema. Schema and migrations belong to a later milestone.
 
 - History lags the chain by the poll interval and confirmation depth.
 - The database can be rebuilt from the deployment block.
+- Exception since M5.6: portfolio history snapshots record past balances. They cannot be rebuilt and never stand in for on-chain state.

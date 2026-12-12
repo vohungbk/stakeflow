@@ -1,8 +1,26 @@
 export { usePortfolioAssets } from './use-portfolio-assets';
 export { usePortfolioValuation, type PortfolioValuationState } from './use-portfolio-valuation';
-export { valuePortfolio, PRICE_STALE_AFTER_MS } from './valuation';
-export { formatUsd } from './decimal';
-export type * from './valuation-types';
+export { formatUsd, valuePortfolio, PRICE_STALE_AFTER_MS } from '@stakeflow/shared';
+export type {
+  AssetType,
+  ChainValuation,
+  MetadataCheck,
+  MetadataStatus,
+  PortfolioAsset,
+  PortfolioAssetDefinition,
+  PortfolioAssetResult,
+  PortfolioState,
+  PortfolioValuation,
+  PortfolioValuationAsset,
+  PriceFreshness,
+  PriceSource,
+  SupportedAsset,
+  ValuationCompleteness,
+  ValuationCounts,
+  ValuationFreshness,
+  ValuationReason,
+  ValuationStatus,
+} from '@stakeflow/shared';
 export {
   assetFallbackLabel,
   findSupportedToken,
@@ -11,11 +29,3 @@ export {
   supportedAssets,
   SUPPORTED_ASSET_REGISTRY,
 } from './assets';
-export type { MetadataCheck, MetadataStatus } from './metadata';
-export type { AssetType, SupportedAsset } from '@stakeflow/shared';
-export type {
-  PortfolioAsset,
-  PortfolioAssetDefinition,
-  PortfolioAssetResult,
-  PortfolioState,
-} from './types';

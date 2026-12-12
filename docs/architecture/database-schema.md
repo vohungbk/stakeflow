@@ -2,7 +2,7 @@
 
 > M3.4. The schema is in `apps/api/prisma/schema.prisma`. It follows ADR 0004 and `data-flow.md`, section 5.
 
-The database is an indexed read model. It can be rebuilt from the chain. It holds no balances, rewards, permissions or keys.
+The indexed tables are a read model that can be rebuilt from the chain. It holds no rewards, permissions or keys. The only balances are the historical observations of M5.6, which cannot be rebuilt and are never read as the current balance.
 
 ## Tables
 
@@ -30,3 +30,14 @@ Choices made in M4.9:
 
 - History filters, pagination and admin events: see the [transactions README](../../apps/api/src/modules/transactions/README.md).
 - No new column or index. The wallet filter uses the account index, the detail query uses the unique key. The event type filter runs on the rows of one wallet.
+
+Added in M5.6 (see the [portfolio README](../../apps/api/src/modules/portfolio/README.md)):
+
+| Table                       | Content                          | Key                                                      |
+| --------------------------- | -------------------------------- | -------------------------------------------------------- |
+| `tracked_wallets`           | Wallets to collect, and schedule | Chain ID and address                                     |
+| `portfolio_snapshots`       | One valuation per interval       | Surrogate `id`. Unique on chain ID, address and interval |
+| `portfolio_snapshot_assets` | Balance and price of each asset  | Snapshot and asset ID                                    |
+
+- USD values and prices are exact decimal strings. Raw balances are `NUMERIC(78,0)`.
+- Snapshots are inserted once and never updated.

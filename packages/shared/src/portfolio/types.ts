@@ -1,12 +1,11 @@
-import type { MetadataCheck } from './metadata';
-import type { AssetType, SupportedAsset } from '@stakeflow/shared';
+import type { AssetType, SupportedAsset } from '../assets.js';
+import type { MetadataCheck } from './metadata.js';
 
 /**
  * Portfolio asset model. Raw amounts are decimal strings and are never converted to a JavaScript
  * number. Convert with `BigInt(rawBalance)` when math is needed.
  *
- * The model has no API counterpart yet. Balances are read in the browser, so it lives in the web
- * app. Move it to `@stakeflow/shared` when a backend endpoint needs it.
+ * Shared by the web app (live balances) and the API (history snapshots).
  */
 
 /** An entry of the Supported Assets Registry. */

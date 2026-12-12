@@ -1,5 +1,10 @@
 import { Badge } from '@/components/ui/badge';
 import {
+  formatUsd,
+  type PortfolioValuation,
+  type PortfolioValuationAsset,
+} from '@stakeflow/shared';
+import {
   Table,
   TableBody,
   TableCell,
@@ -9,8 +14,6 @@ import {
 } from '@/components/ui/table';
 import { UNAVAILABLE } from '@/lib/constants';
 import { formatTokenAmount } from '@/lib/format';
-import { formatUsd } from '../decimal';
-import type { PortfolioValuation, PortfolioValuationAsset } from '../valuation-types';
 import { AssetIcon } from './asset-icon';
 
 /** The market API returns no 24h change, so it is never shown as a number. */
