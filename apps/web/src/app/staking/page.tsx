@@ -2,9 +2,15 @@ import type { Metadata } from 'next';
 import { PageHeader } from '@/components/page-header';
 import { StakingWorkspace } from '@/features/staking/staking-workspace';
 import { TokenCard } from '@/features/staking/token-card';
-import { NETWORK_NAME } from '@/lib/constants';
+import { NETWORK_NAME, POOL_NAME } from '@/lib/constants';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Staking' };
+export const metadata: Metadata = pageMetadata({
+  title: 'Staking',
+  description: `Stake test tokens in the ${POOL_NAME} on ${NETWORK_NAME}, earn reward tokens, and claim or unstake from your own wallet.`,
+  path: '/staking',
+  index: true,
+});
 
 export default function StakingPage() {
   return (

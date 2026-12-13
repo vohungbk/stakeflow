@@ -12,6 +12,11 @@ function optionalHttpUrl(name: string, value: string | undefined): string | unde
 }
 
 export const env = {
+  /** Public origin of this web app, for canonical URLs, the sitemap and social previews. */
+  siteUrl: (
+    optionalHttpUrl('NEXT_PUBLIC_SITE_URL', process.env.NEXT_PUBLIC_SITE_URL) ??
+    'https://stakeflow-dapp.vercel.app'
+  ).replace(/\/+$/, ''),
   /** Base URL of the StakeFlow API. */
   apiUrl: (
     optionalHttpUrl('NEXT_PUBLIC_API_URL', process.env.NEXT_PUBLIC_API_URL) ??

@@ -218,19 +218,20 @@ Manual check, with a browser wallet such as MetaMask:
 
 The API reads `apps/api/.env`. The web app reads `apps/web/.env.local`, which is optional (copy `apps/web/.env.example`).
 
-| Variable                                      | App | Default                              | Secret | In production           |
-| --------------------------------------------- | --- | ------------------------------------ | ------ | ----------------------- |
-| `DATABASE_URL`                                | api | None. The API needs it               | Yes    | Render                  |
-| `SEPOLIA_RPC_URL`                             | api | None. Needed by indexer and history  | Yes    | Render                  |
-| `UNISWAP_API_KEY`                             | api | None. Swaps are unavailable          | Yes    | Render                  |
-| `COINGECKO_API_KEY`                           | api | None. Lower rate limit               | Yes    | Render, optional        |
-| `CORS_ORIGIN`                                 | api | `http://localhost:3000`              | No     | Render, required        |
-| `TRUST_PROXY_HOPS`                            | api | `0`                                  | No     | `render.yaml`           |
-| `INDEXER_ENABLED`, `HISTORY_ENABLED`          | api | `false`                              | No     | `render.yaml`           |
-| `PORT`                                        | api | `3001`                               | No     | Set by Render           |
-| `INDEXER_*`, `HISTORY_*`, `MARKET_*` (others) | api | See `apps/api/.env.example`          | No     | Only if changed         |
-| `NEXT_PUBLIC_API_URL`                         | web | `http://localhost:3001`              | No     | Vercel, required        |
-| `NEXT_PUBLIC_SEPOLIA_RPC_URL`                 | web | Public RPC of Viem's `sepolia` chain | No     | Vercel, keyless RPC URL |
+| Variable                                      | App | Default                              | Secret | In production               |
+| --------------------------------------------- | --- | ------------------------------------ | ------ | --------------------------- |
+| `DATABASE_URL`                                | api | None. The API needs it               | Yes    | Render                      |
+| `SEPOLIA_RPC_URL`                             | api | None. Needed by indexer and history  | Yes    | Render                      |
+| `UNISWAP_API_KEY`                             | api | None. Swaps are unavailable          | Yes    | Render                      |
+| `COINGECKO_API_KEY`                           | api | None. Lower rate limit               | Yes    | Render, optional            |
+| `CORS_ORIGIN`                                 | api | `http://localhost:3000`              | No     | Render, required            |
+| `TRUST_PROXY_HOPS`                            | api | `0`                                  | No     | `render.yaml`               |
+| `INDEXER_ENABLED`, `HISTORY_ENABLED`          | api | `false`                              | No     | `render.yaml`               |
+| `PORT`                                        | api | `3001`                               | No     | Set by Render               |
+| `INDEXER_*`, `HISTORY_*`, `MARKET_*` (others) | api | See `apps/api/.env.example`          | No     | Only if changed             |
+| `NEXT_PUBLIC_API_URL`                         | web | `http://localhost:3001`              | No     | Vercel, required            |
+| `NEXT_PUBLIC_SEPOLIA_RPC_URL`                 | web | Public RPC of Viem's `sepolia` chain | No     | Vercel, keyless RPC URL     |
+| `NEXT_PUBLIC_SITE_URL`                        | web | `https://stakeflow-dapp.vercel.app`  | No     | Vercel, set on a new domain |
 
 `NEXT_PUBLIC_SEPOLIA_RPC_URL` is visible in the browser and fixed at build time. Security risk: a key inside this URL can be copied. Use a separate key, restricted by origin, and never a server key. The public RPC is for development only.
 

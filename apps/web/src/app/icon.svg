@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
-  <rect width="36" height="36" rx="8" fill="#6345dc"/>
-  <path d="M11 26v-5M18 26V15M25 26V10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="232" height="232" viewBox="0 0 232 232" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="favicon">
+<rect width="232" height="232" rx="64.4444" fill="#6345DC"/>
+<path id="Continuous rail" d="M72.5 39.875H192.125L155.875 76.125H90.625L79.75 87L90.625 97.875H159.5L192.125 130.5V159.5L159.5 192.125H39.875L76.125 155.875H141.375L152.25 145L141.375 134.125H72.5L39.875 101.5V72.5L72.5 39.875Z" fill="white"/>
+</g>
 </svg>
