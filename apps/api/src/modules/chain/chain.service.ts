@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { mockErc20Abi, stakeFlowStakingAbi } from '@stakeflow/contracts';
 import {
   createPublicClient,
@@ -14,7 +15,10 @@ import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 
 const RPC_TIMEOUT_MS = 15_000;
-const RPC_RETRY_COUNT = 2;
+// Timeouts and rate limits are retried after 0.3, 0.6, 1.2, 2.4 and 4.8 seconds, or after the
+// `Retry-After` of the provider.
+const RPC_RETRY_COUNT = 5;
+const RPC_RETRY_DELAY_MS = 300;
 const TRANSFER = parseAbiItem(
   'event Transfer(address indexed from, address indexed to, uint256 value)',
 );
@@ -39,6 +43,8 @@ export interface BlockHeader {
 @Injectable()
 export class ChainService {
   private client: PublicClient | undefined;
+  /** Earliest start of the next log query, epoch milliseconds. */
+  private nextLogQueryAt = 0;
 
   constructor(@Inject(ENV) private readonly env: Env) {}
 
@@ -93,17 +99,19 @@ export class ChainService {
     return block.number;
   }
 
-  getStakingLogs(address: `0x${string}`, fromBlock: bigint, toBlock: bigint) {
+  async getStakingLogs(address: `0x${string}`, fromBlock: bigint, toBlock: bigint) {
+    await this.paceLogQuery();
     return this.rpc.getLogs({ address, events: INDEXED_EVENTS, fromBlock, toBlock });
   }
 
-  getTransferLogs(
+  async getTransferLogs(
     addresses: `0x${string}`[],
     from: `0x${string}`[],
     to: `0x${string}`[],
     fromBlock: bigint,
     toBlock: bigint,
   ) {
+    await this.paceLogQuery();
     return this.rpc.getLogs({
       address: addresses,
       event: TRANSFER,
@@ -138,6 +146,14 @@ export class ChainService {
     return this.rpc.getTransactionCount({ address });
   }
 
+  /** Spaces log queries, the most expensive calls, so parallel queries do not arrive at once. */
+  private async paceLogQuery(): Promise<void> {
+    const now = Date.now();
+    const at = Math.max(now, this.nextLogQueryAt);
+    this.nextLogQueryAt = at + 1000 / this.env.INDEXER_LOG_QUERIES_PER_SECOND;
+    if (at > now) await sleep(at - now);
+  }
+
   private get rpc(): PublicClient {
     if (!this.env.SEPOLIA_RPC_URL) throw new Error('SEPOLIA_RPC_URL is not set');
 
@@ -146,6 +162,7 @@ export class ChainService {
       transport: http(this.env.SEPOLIA_RPC_URL, {
         timeout: RPC_TIMEOUT_MS,
         retryCount: RPC_RETRY_COUNT,
+        retryDelay: RPC_RETRY_DELAY_MS,
       }),
     });
     return this.client;

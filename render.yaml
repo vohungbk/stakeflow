@@ -23,9 +23,9 @@ services:
         value: true
       - key: HISTORY_ENABLED
         value: true
-      # Lower it to 10 for an Alchemy free plan key.
+      # Blocks per log query. 10 is the limit of the Alchemy free plan.
       - key: INDEXER_BLOCK_RANGE
-        value: 500
+        value: 10
       - key: DATABASE_URL
         sync: false
       - key: SEPOLIA_RPC_URL

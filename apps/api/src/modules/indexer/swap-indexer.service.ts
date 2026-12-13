@@ -6,6 +6,7 @@ import { ChainService, type ChainReceipt, type ChainTransaction } from '../chain
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { blockWindows, readWindows } from './block-windows.js';
 import { describeError } from './describe-error.js';
 import {
   ASSETS,
@@ -108,18 +109,26 @@ export class SwapIndexerService {
   async discover(
     fromBlock: bigint,
     toBlock: bigint,
+    windowSize: bigint,
+    concurrency: number,
   ): Promise<Prisma.SwapTransactionCreateManyInput[]> {
     const chainId = this.env.INDEXER_CHAIN_ID;
     const wallets = await this.knownWallets();
     if (wallets.length === 0) return [];
 
-    const logs = await this.chain.getTransferLogs(
-      [...TOKEN_ADDRESSES, NATIVE_LOG_ADDRESS],
-      wallets,
-      SWAP_TARGETS,
-      fromBlock,
-      toBlock,
+    const perWindow = await readWindows(
+      blockWindows(fromBlock, toBlock, windowSize),
+      concurrency,
+      (window) =>
+        this.chain.getTransferLogs(
+          [...TOKEN_ADDRESSES, NATIVE_LOG_ADDRESS],
+          wallets,
+          SWAP_TARGETS,
+          window.fromBlock,
+          window.toBlock,
+        ),
     );
+    const logs = perWindow.flat();
 
     const found = new Map(logs.map((log) => [log.transactionHash, log.args.from?.toLowerCase()]));
     const rows: Prisma.SwapTransactionCreateManyInput[] = [];

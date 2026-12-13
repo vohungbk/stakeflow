@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ChainService, type BlockHeader, type StakingLog } from '../chain/chain.service.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
+import { blockWindows, readWindows } from './block-windows.js';
 
 export interface EventBatch {
   logs: { log: StakingLog; blockTime: Date }[];
@@ -16,16 +17,27 @@ export class EventFetcherService {
   ) {}
 
   /**
-   * Reads one block range. Throws when the chain changes while reading, or when the RPC answers
+   * Reads one block range with one log query per window, at most `concurrency` at once. Throws when the chain changes while reading, or when the RPC answers
    * are not consistent with each other. The caller then reads the range again.
    */
-  async fetch(fromBlock: bigint, toBlock: bigint): Promise<EventBatch> {
+  async fetch(
+    fromBlock: bigint,
+    toBlock: bigint,
+    windowSize: bigint,
+    concurrency: number,
+  ): Promise<EventBatch> {
     const endBlock = await this.chain.getBlock(toBlock);
-    const logs = await this.chain.getStakingLogs(
-      this.env.INDEXER_STAKING_ADDRESS,
-      fromBlock,
-      toBlock,
+    const found = await readWindows(
+      blockWindows(fromBlock, toBlock, windowSize),
+      concurrency,
+      (window) =>
+        this.chain.getStakingLogs(
+          this.env.INDEXER_STAKING_ADDRESS,
+          window.fromBlock,
+          window.toBlock,
+        ),
     );
+    const logs = found.flat();
 
     const headers = new Map<bigint, BlockHeader>([[endBlock.number, endBlock]]);
     const result: EventBatch['logs'] = [];

@@ -46,6 +46,10 @@ const envSchema = z
       deployment.contracts.staking.deploymentBlock,
     ),
     INDEXER_BLOCK_RANGE: integer(1, 10_000, 500),
+    // Log queries in parallel. Each one covers at most INDEXER_BLOCK_RANGE blocks.
+    INDEXER_CONCURRENCY: integer(1, 10, 3),
+    // `eth_getLogs` calls started per second. The default fits the Alchemy free plan.
+    INDEXER_LOG_QUERIES_PER_SECOND: integer(1, 100, 5),
     INDEXER_POLL_INTERVAL_MS: integer(1000, 600_000, 12_000),
     INDEXER_CONFIRMATIONS: integer(0, 1000, 12),
 

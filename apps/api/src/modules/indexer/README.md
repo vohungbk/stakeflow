@@ -12,6 +12,7 @@ Reads the events of the staking contract on Sepolia and stores them in PostgreSQ
 | `indexer-store.service.ts`                       | Events and checkpoint, changed in one database transaction             |
 | `reorg.service.ts`                               | Reorganization detection, rollback and finality                        |
 | `indexer.service.ts`                             | Polling loop, retry, shutdown, status                                  |
+| `block-windows.ts`, `indexer-error.ts`           | Range splitting and error kinds                                        |
 
 ## Events
 
@@ -51,7 +52,11 @@ On each poll, the checkpoint block hash is compared with the chain. On a mismatc
 
 - Idempotency: unique key on chain ID, transaction hash and log index. Repeated rows are skipped.
 - The checkpoint moves only in the transaction that stores the events of the range.
-- Retry: exponential backoff up to 60 seconds. The block range is halved after a failure and grows back after success.
-- Status: `GET /health/indexer`.
+- Batch: up to 10 × `INDEXER_CONCURRENCY` windows of `INDEXER_BLOCK_RANGE` blocks, at most `INDEXER_CONCURRENCY` log queries at once, stored with one checkpoint. A failed query stores nothing. With the defaults and a range of 10, one batch is 300 blocks.
+- Pace: at most `INDEXER_LOG_QUERIES_PER_SECOND` log queries are started per second, default 5.
+- Retry: one RPC call is retried up to 5 times with exponential backoff. A failed batch is retried from 1 to 60 seconds apart, without an attempt limit.
+- After a rate limit the batch and the parallel queries shrink, the range stays. After a timeout or another RPC error the parallel queries shrink, then the range. All grow back after success.
+- A range the provider rejects is not tried again until a restart.
+- Status: `GET /health/indexer`, with head, last processed block, lag, last success and the kind of the last error.
 - `INDEXER_START_BLOCK` applies only without a checkpoint.
 - Rebuild: stop the API, delete the rows of `indexed_events` and `indexer_checkpoints`, start again.

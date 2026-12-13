@@ -2,7 +2,7 @@
 
 Non-custodial staking, portfolio and token swap dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no mainnet, no audit.
 
-Current state: contracts deployed and verified on Sepolia, staking, portfolio, swaps and transaction history implemented. The public deployment is configured but not yet live, see [Deployment](#deployment).
+Current state: contracts deployed and verified on Sepolia, staking, portfolio, swaps and transaction history implemented. Public demo: https://stakeflow-dapp.vercel.app. See [Deployment](#deployment).
 
 **Demo walkthrough:** connect a wallet on Sepolia, get test tokens (call `mint` on the [staking token](https://sepolia.etherscan.io/address/0x35e130D85A3db791924D901c9bD2da2255dAaa36#writeContract), at most 1,000 per call, gas needs Sepolia ETH), stake and claim on Staking, view holdings on Portfolio, swap on Trade (depends on Sepolia liquidity), and follow each transaction on Transactions.
 
@@ -182,14 +182,14 @@ Design tokens are in `app/globals.css`. The theme is dark only. The first build 
 
 ## Deployment
 
-Target: free plans only. Not yet deployed, so there are no public URLs.
+Free plans only.
 
-| Part     | Host                                                                  | Public URL       |
-| -------- | --------------------------------------------------------------------- | ---------------- |
-| Web      | Vercel Hobby, root directory `apps/web` (`apps/web/vercel.json`)      | Not deployed yet |
-| API      | Render free web service (`render.yaml`), with indexer and history     | Not deployed yet |
-| Database | Neon Free PostgreSQL                                                  | Not public       |
-| Chain    | Ethereum Sepolia, chain ID 11155111. Browser and API each use one RPC | -                |
+| Part     | Host                                                                  | Public URL                              |
+| -------- | --------------------------------------------------------------------- | --------------------------------------- |
+| Web      | Vercel Hobby, root directory `apps/web` (`apps/web/vercel.json`)      | https://stakeflow-dapp.vercel.app       |
+| API      | Render free web service (`render.yaml`), with indexer and history     | https://stakeflow-api-uj98.onrender.com |
+| Database | Neon Free PostgreSQL                                                  | Not public                              |
+| Chain    | Ethereum Sepolia, chain ID 11155111. Browser and API each use one RPC | -                                       |
 
 Browser -> Vercel (pages). Browser -> Render (API) -> Neon, Sepolia RPC, Uniswap, CoinGecko. Wallet -> Sepolia: every transaction is signed in the wallet. The API holds no key and signs nothing.
 
@@ -199,8 +199,8 @@ Contract addresses and explorer links: [packages/contracts/README.md](packages/c
 
 1. Push `main`. Render and Vercel build from GitHub.
 2. **Neon:** create a project. Copy the **direct** connection string (connection pooling off), with `sslmode=require`. The pooled one rejects the `timezone` startup option of the history module.
-3. **Render:** New > Blueprint, select the repository. Enter `DATABASE_URL`, `SEPOLIA_RPC_URL`, `UNISWAP_API_KEY`, `COINGECKO_API_KEY` and `CORS_ORIGIN` (the Vercel URL, set it after step 4 if unknown). With an Alchemy free key set `INDEXER_BLOCK_RANGE` to `10`, or use a keyless RPC such as `https://ethereum-sepolia-rpc.publicnode.com` with `500`.
-4. **Vercel:** import the repository, root directory `apps/web`, Node.js 24.x. Set `NEXT_PUBLIC_API_URL` (the Render URL) and `NEXT_PUBLIC_SEPOLIA_RPC_URL` (a keyless RPC). Deploy.
+3. **Render:** New > Blueprint, select the repository. Enter `DATABASE_URL`, `SEPOLIA_RPC_URL`, `UNISWAP_API_KEY`, `COINGECKO_API_KEY` and `CORS_ORIGIN` (the Vercel URL, set it after step 4 if unknown). `INDEXER_BLOCK_RANGE` is `10`, the Alchemy free limit. A provider with a larger limit allows a larger value.
+4. **Vercel:** import the repository, root directory `apps/web`, Node.js 24.x. Set `NEXT_PUBLIC_API_URL` (the Render URL) and `NEXT_PUBLIC_SEPOLIA_RPC_URL` (a keyless RPC such as `https://ethereum-sepolia-rpc.publicnode.com`, a URL with a key stops the build). Deploy.
 5. Set `CORS_ORIGIN` on Render to the exact Vercel production URL and redeploy.
 
 The Render build runs `prisma migrate deploy` before the new version starts, so keep migrations backward compatible. Redeploy: push to `main`. A changed `NEXT_PUBLIC_` value needs a new Vercel build. Roll back with the previous deploy in each dashboard. Migrations are not rolled back.
@@ -220,7 +220,7 @@ If a second network also gets 429, `TRUST_PROXY_HOPS` is too low for the proxy c
 
 ### Indexer startup and recovery
 
-It checks the chain ID, then continues from the checkpoint in PostgreSQL, or from the deployment block on an empty database. Writes are idempotent. RPC failures are retried with a backoff of at most 60 seconds and a smaller block range. A changed finalized block halts it and `/health/indexer` answers 503, see `apps/api/src/modules/indexer/README.md`.
+It checks the chain ID, then continues from the checkpoint in PostgreSQL, or from the deployment block on an empty database. Writes are idempotent. RPC failures are retried with a backoff of at most 60 seconds, fewer parallel queries and a smaller block range. A changed finalized block halts it and `/health/indexer` answers 503, see `apps/api/src/modules/indexer/README.md`.
 
 ### Free plan limits
 
@@ -230,7 +230,7 @@ Checked 2026-12-12 from provider pages and third-party summaries. Confirm on the
 - **Sleep stops background work:** the indexer and history pause, then the indexer catches up. History has gaps. Pending quotes are lost on restart.
 - **Neon:** 100 compute hours per month, scale to zero after 5 minutes. The running indexer keeps the database awake, so **do not add a keep-alive ping**: an always-on API would use about 180 hours and suspend the database.
 - **Vercel Hobby:** non-commercial use only.
-- **RPC:** the Alchemy free plan limits `eth_getLogs` to 10 blocks. Public RPCs have no uptime guarantee.
+- **RPC:** the Alchemy free plan limits `eth_getLogs` to 10 blocks and the compute units per second, shared by every user of one key. Public RPCs rate limit and have no uptime guarantee.
 - **CoinGecko and Uniswap:** rate limited. A missing price or route is shown as unavailable.
 - **Database access:** Neon has a public endpoint, protected by password and TLS only.
 
@@ -240,11 +240,11 @@ Create the new value, save it in the Render dashboard (the service redeploys), c
 
 ### Troubleshooting
 
-| Symptom                                     | Cause and fix                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------------------------- |
-| API exits with `Invalid environment ...`    | The named variable is missing or malformed                                      |
-| Web shows "API cannot be reached"           | API asleep (wait a minute), or `CORS_ORIGIN` differs from the web URL           |
-| `/health/ready` returns 503                 | Wrong `DATABASE_URL`, or the Neon compute quota is used up                      |
-| Indexer stays in `error`                    | RPC down, over quota, or block range too large. Set `INDEXER_BLOCK_RANGE` to 10 |
-| Swaps "not set up on the server"            | `UNISWAP_API_KEY` is missing or rejected                                        |
-| Vercel build stops on `NEXT_PUBLIC_API_URL` | Set it in the Vercel project, then redeploy                                     |
+| Symptom                                     | Cause and fix                                                         |
+| ------------------------------------------- | --------------------------------------------------------------------- |
+| API exits with `Invalid environment ...`    | The named variable is missing or malformed                            |
+| Web shows "API cannot be reached"           | API asleep (wait a minute), or `CORS_ORIGIN` differs from the web URL |
+| `/health/ready` returns 503                 | Wrong `DATABASE_URL`, or the Neon compute quota is used up            |
+| Indexer stays in `error`                    | See `lastError.kind`. Range limit: set `INDEXER_BLOCK_RANGE` to 10    |
+| Swaps "not set up on the server"            | `UNISWAP_API_KEY` is missing or rejected                              |
+| Vercel build stops on `NEXT_PUBLIC_API_URL` | Set it in the Vercel project, then redeploy                           |
