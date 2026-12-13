@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   title: { default: HOME_TITLE, template: `%s | ${APP_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: APP_NAME,
+  // Proves ownership of the site to Google Search Console. The token is public.
+  verification: { google: 'VX8xRil6Iu3A-KvUm2Sy2fW6dVBM9ghRnxD98AxwHS4' },
   openGraph: {
     type: 'website',
     siteName: APP_NAME,
