@@ -1,18 +1,108 @@
 # StakeFlow
 
-Non-custodial staking, portfolio and token swap dApp for the Ethereum Sepolia testnet. Portfolio project: test tokens only, no real funds, no mainnet, no audit.
+Stake, track and swap on Ethereum Sepolia from your own wallet.
 
-Current state: contracts deployed and verified on Sepolia, staking, portfolio, swaps and transaction history implemented. Public demo: https://stakeflow-dapp.vercel.app. See [Deployment](#deployment).
+**[Live demo](https://stakeflow-dapp.vercel.app/dashboard)** · **[GitHub repository](https://github.com/vohungbk/stakeflow)**
+
+> **Testnet only.** StakeFlow runs on Ethereum Sepolia with test tokens. There are no real funds and no mainnet deployment. The contracts are not audited.
+
+## Overview
+
+StakeFlow is a non-custodial DeFi dApp and a portfolio project. It combines staking, portfolio tracking, market data, token swaps and transaction history in one web app.
+
+- **Non-custodial:** every transaction is signed in your wallet. The backend holds no private key and no user funds.
+- **Stake:** deposit the test token `sfSTK` and earn `sfRWD`.
+- **Track:** see wallet balances, the staking position, USD valuation and its history.
+- **Swap:** trade supported test assets through Uniswap.
+- **Review:** follow staking and swap transactions, with links to the Sepolia explorer.
 
 **Demo walkthrough:** connect a wallet on Sepolia, get test tokens (call `mint` on the [staking token](https://sepolia.etherscan.io/address/0x35e130D85A3db791924D901c9bD2da2255dAaa36#writeContract), at most 1,000 per call, gas needs Sepolia ETH), stake and claim on Staking, view holdings on Portfolio, swap on Trade (depends on Sepolia liquidity), and follow each transaction on Transactions.
 
-## Requirements
+The demo API runs on a free plan. After 15 minutes without requests, the first request takes about a minute.
+
+## Screenshots
+
+### Dashboard
+
+![Dashboard with the staking pool overview, personal balances and recent transactions](docs/screenshots/dashboard.png)
+
+_Staking pool, personal position and recent activity._
+
+### Portfolio
+
+![Portfolio page with total value, performance chart, asset allocation and asset table](docs/screenshots/portfolio.png)
+
+_Valuation, history and allocation. Assets without a market price are not counted._
+
+### Swap
+
+![Trade page with the swap form, quote details and slippage control](docs/screenshots/swap.png)
+
+_Token swap form with quote details and slippage control._
+
+### Transactions
+
+![Transaction History page with summary cards, filters and the transaction table](docs/screenshots/transactions.png)
+
+_Indexed history with filters and search._
+
+## Features
+
+| Area         | Details                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Wallet       | Injected wallets (EIP-6963), account changes, wrong network detection and switch action                           |
+| Staking      | ERC-20 approval, stake, unstake, claim rewards, pool and position data read from the contract                     |
+| Portfolio    | Balances of Sepolia ETH, `sfSTK`, `sfRWD` and test `USDC`, allocation, opt-in value history                       |
+| Market data  | CoinGecko prices through the API. Only ETH has a market price, the test tokens are shown as unpriced              |
+| Swap         | Uniswap quotes on Sepolia, slippage control, approval and swap signed in the wallet. Depends on Sepolia liquidity |
+| Transactions | Staking and swap history, filters by type, status and date, search by token or hash, detail view, explorer links  |
+| Settings     | Connected address, current network, network switch and disconnect                                                 |
+| Admin        | Pause, unpause and fund rewards. Shown only to the on-chain `owner()`                                             |
+
+## Technology stack
+
+| Layer          | Technology                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Frontend       | Next.js 16 (App Router), React 19, TypeScript, Wagmi, Viem, TanStack Query, Tailwind CSS, shadcn/ui, Recharts |
+| Backend        | NestJS 12, TypeScript, Viem, Zod                                                                              |
+| Database       | PostgreSQL 18, Prisma 7                                                                                       |
+| Blockchain     | Solidity 0.8.39, OpenZeppelin Contracts, Hardhat 3, Ethereum Sepolia                                          |
+| Infrastructure | pnpm workspaces, Turborepo, Vercel (web), Render (API), Neon (database)                                       |
+
+Pinned versions and their reasons: [docs/architecture/technology-stack.md](docs/architecture/technology-stack.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    User([User]) --> Web[Web app<br/>Next.js on Vercel]
+    Web -->|sign| Wallet[Injected wallet]
+    Wallet -->|transactions| Chain[(Ethereum Sepolia)]
+    Web -->|balances and contract reads| Chain
+    Web -->|REST| API[API and indexer<br/>NestJS on Render]
+    API -->|events, receipts, balances| Chain
+    API --> DB[(PostgreSQL)]
+    API --> CoinGecko[CoinGecko]
+    API --> Uniswap[Uniswap API]
+```
+
+- **Web app:** connects the wallet, reads balances and staking data from the contracts, and asks the wallet to sign each transaction.
+- **API:** serves prices, swap quotes and unsigned swap transactions, transaction history and portfolio history. It never signs.
+- **Smart contract:** `StakeFlowStaking` is a single pool with a fixed reward rate paid from a funded budget.
+- **Indexer:** reads the staking contract events into PostgreSQL, detects chain reorganizations and continues from a checkpoint.
+- **Swap history:** the Uniswap proxy emits no event, so swaps are registered by hash or found through token transfers, then checked on-chain.
+
+More detail: [system architecture](docs/architecture/system-architecture.md), [data flow](docs/architecture/data-flow.md), [security](docs/architecture/security-architecture.md), [indexer](apps/api/src/modules/indexer/README.md).
+
+## Getting started
+
+### Prerequisites
 
 - Node.js 24.15 or later in the 24.x line (`.nvmrc` has 24.24.0)
 - pnpm 11.29.0, provided by Corepack
 - PostgreSQL 18, running locally
 
-## Setup
+### Installation
 
 ```bash
 corepack enable pnpm
@@ -26,7 +116,19 @@ pnpm install
 
 Local development needs only a PostgreSQL connection string for the API. The indexer and history need a Sepolia RPC URL, and swaps need a Uniswap API key. No wallet key is needed. Those are for Sepolia only, see [packages/contracts/README.md](packages/contracts/README.md#environment-variables).
 
-## Database
+### Environment configuration
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+```bash
+cp apps/web/.env.example apps/web/.env.local
+```
+
+The web file is optional. See [Environment variables](#environment-variables).
+
+### Database migration
 
 1. Start PostgreSQL and create a database:
 
@@ -34,11 +136,7 @@ Local development needs only a PostgreSQL connection string for the API. The ind
 createdb stakeflow
 ```
 
-2. Copy the environment file and set `DATABASE_URL`, with your user and password if the server needs them:
-
-```bash
-cp apps/api/.env.example apps/api/.env
-```
+2. Set `DATABASE_URL` in `apps/api/.env`, with your user and password if the server needs them.
 
 3. Apply the migrations:
 
@@ -59,7 +157,17 @@ Prisma stays on version 7. Do not follow its notice to install `prisma@latest`, 
 
 The schema is described in `docs/architecture/database-schema.md`.
 
-## Commands
+### Development
+
+Build the shared packages once, because the apps import their compiled output:
+
+```bash
+pnpm --filter "./packages/*" build
+```
+
+```bash
+pnpm dev
+```
 
 Run from the repository root.
 
@@ -68,6 +176,7 @@ Run from the repository root.
 | `pnpm dev`          | Start web and API in watch mode |
 | `pnpm build`        | Compile contracts, build apps   |
 | `pnpm lint`         | Lint all packages               |
+| `pnpm test`         | Run the contract tests          |
 | `pnpm typecheck`    | Type check apps and contracts   |
 | `pnpm format`       | Format files with Prettier      |
 | `pnpm format:check` | Check formatting                |
@@ -83,7 +192,29 @@ To run one app: `pnpm --filter @stakeflow/web dev` or `pnpm --filter @stakeflow/
 
 If port 3000 is busy, Next.js picks another port and prints it. The API does not: set `PORT` in `apps/api/.env`, and set `CORS_ORIGIN` to the web URL.
 
-## Environment
+<details>
+<summary>Wallet behavior and manual check</summary>
+
+Configuration is in `apps/web/src/lib/wagmi.ts`: Wagmi with Viem, Ethereum Sepolia only, injected wallets only. WalletConnect and RainbowKit are not included.
+
+- Wallets that announce themselves through EIP-6963 are listed by name. A wallet that only sets `window.ethereum` is listed as "Browser wallet".
+- On a phone, open the app in the browser of a wallet app.
+- On another network the app shows "Wrong network" and a switch action. It never switches without a click. If a wallet cannot switch, select Sepolia inside the wallet.
+- Disconnect ends the session in the app. Some wallets still list the site as connected until you remove it in the wallet.
+- A connected wallet is not treated as an admin. Admin controls appear only for the on-chain `owner()`.
+
+Manual check, with a browser wallet such as MetaMask:
+
+1. Run `pnpm --filter @stakeflow/web dev` and open http://localhost:3000. The header shows "Connect wallet".
+2. Reject the connection request, then connect. The header shows the shortened address.
+3. Change the account in the wallet. The address updates without a reload.
+4. Select another network. Reject the switch, then accept it.
+5. Reload the page. The session returns. Disconnect and reload. The wallet stays disconnected.
+6. Repeat the connection at mobile width, and in a browser with no wallet.
+
+</details>
+
+## Environment variables
 
 The API reads `apps/api/.env`. The web app reads `apps/web/.env.local`, which is optional (copy `apps/web/.env.example`).
 
@@ -103,35 +234,6 @@ The API reads `apps/api/.env`. The web app reads `apps/web/.env.local`, which is
 
 `NEXT_PUBLIC_SEPOLIA_RPC_URL` is visible in the browser and fixed at build time. Security risk: a key inside this URL can be copied. Use a separate key, restricted by origin, and never a server key. The public RPC is for development only.
 
-## Wallet
-
-Configuration is in `apps/web/src/lib/wagmi.ts`: Wagmi with Viem, Ethereum Sepolia only, injected wallets only. WalletConnect and RainbowKit are not included.
-
-- Wallets that announce themselves through EIP-6963 are listed by name. A wallet that only sets `window.ethereum` is listed as "Browser wallet".
-- On a phone, open the app in the browser of a wallet app.
-- On another network the app shows "Wrong network" and a switch action. It never switches without a click. If a wallet cannot switch, select Sepolia inside the wallet.
-- Disconnect ends the session in the app. Some wallets still list the site as connected until you remove it in the wallet.
-- A connected wallet is not treated as an admin. Admin controls appear only for the on-chain `owner()`.
-
-Manual check, with a browser wallet such as MetaMask:
-
-1. Run `pnpm --filter @stakeflow/web dev` and open http://localhost:3000. The header shows "Connect wallet".
-2. Reject the connection request, then connect. The header shows the shortened address.
-3. Change the account in the wallet. The address updates without a reload.
-4. Select another network. Reject the switch, then accept it.
-5. Reload the page. The session returns. Disconnect and reload. The wallet stays disconnected.
-6. Repeat the connection at mobile width, and in a browser with no wallet.
-
-## Health endpoints
-
-| Endpoint              | Meaning                    | Response                                                                          |
-| --------------------- | -------------------------- | --------------------------------------------------------------------------------- |
-| `GET /health/live`    | The API process is running | 200 `{"status":"ok"}`                                                             |
-| `GET /health/ready`   | The API reaches PostgreSQL | 200 `{"status":"ok","database":"up"}`, or 503 with `code: "DATABASE_UNAVAILABLE"` |
-| `GET /health/indexer` | Indexer progress           | 200 with state and block numbers, or 503 when halted                              |
-
-Readiness checks the connection only, not that migrations are applied.
-
 Rules:
 
 - Names are `UPPER_SNAKE_CASE`. Only values that are safe to publish use the `NEXT_PUBLIC_` prefix.
@@ -139,48 +241,17 @@ Rules:
 - Invalid values stop the API at startup.
 - Never commit `.env` files, private keys or real credentials.
 
-## Structure and ownership
+Contract deployment variables (`SEPOLIA_RPC_URL`, `SEPOLIA_DEPLOYER_PRIVATE_KEY`, `ETHERSCAN_API_KEY`) are described in [packages/contracts/README.md](packages/contracts/README.md#environment-variables). Store them in the Hardhat keystore.
 
-| Path                 | Package                | Owns                               | May import        |
-| -------------------- | ---------------------- | ---------------------------------- | ----------------- |
-| `apps/web`           | `@stakeflow/web`       | Next.js UI                         | `packages/*`      |
-| `apps/api`           | `@stakeflow/api`       | NestJS API and indexer module      | `packages/*`      |
-| `packages/shared`    | `@stakeflow/shared`    | API request and response schemas   | `packages/config` |
-| `packages/config`    | `@stakeflow/config`    | TypeScript and ESLint presets      | No app            |
-| `packages/contracts` | `@stakeflow/contracts` | Solidity, deployment, ABIs         | `packages/config` |
-| `docs`               | -                      | Product and architecture documents | -                 |
+## Network and deployment
 
-Apps never import each other. `packages/shared` holds the API schemas. See `docs/architecture/repository-structure.md`.
+Network: Ethereum Sepolia, chain ID `11155111`. Live demo: https://stakeflow-dapp.vercel.app/dashboard
 
-Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
-
-## API layout
-
-| Module in `apps/api/src/modules` | Content                                    |
-| -------------------------------- | ------------------------------------------ |
-| `config/`                        | Environment validation                     |
-| `database/`                      | Prisma service                             |
-| `health/`                        | Liveness, readiness and indexer status     |
-| `chain/`                         | The only RPC client (Viem)                 |
-| `indexer/`                       | Sepolia event indexer. See its `README.md` |
-| `transactions/`                  | History API. See its `README.md`           |
-| `market/`                        | Price API. See its `README.md`             |
-| `portfolio/`                     | History snapshots. See its `README.md`     |
-| `swap/`                          | Swap quotes. See its `README.md`           |
-
-## Web app layout
-
-| Path in `apps/web/src`                     | Content                                                                                          |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `app/`                                     | Routes: `/trade`, `/dashboard`, `/portfolio`, `/staking`, `/transactions`, `/admin`, `/settings` |
-| `components/ui/`                           | shadcn/ui components                                                                             |
-| `components/layout/`, `components/states/` | App shell and shared states                                                                      |
-| `features/`                                | wallet, pool, position, staking, portfolio, swap, history, admin                                 |
-| `lib/`                                     | Constants and utilities                                                                          |
-
-Design tokens are in `app/globals.css`. The theme is dark only. The first build downloads the Inter font from Google Fonts.
-
-## Deployment
+| Contract           | Address                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `StakeFlowStaking` | [`0xc6174B93E97819333Ec37d71Cb767aEb0Fa21489`](https://sepolia.etherscan.io/address/0xc6174B93E97819333Ec37d71Cb767aEb0Fa21489#code) |
+| `sfSTK`            | [`0x35e130D85A3db791924D901c9bD2da2255dAaa36`](https://sepolia.etherscan.io/address/0x35e130D85A3db791924D901c9bD2da2255dAaa36#code) |
+| `sfRWD`            | [`0xD6b7E8A7DE0D57CA578DAb5183f3D0bb29d2aE4A`](https://sepolia.etherscan.io/address/0xD6b7E8A7DE0D57CA578DAb5183f3D0bb29d2aE4A#code) |
 
 Free plans only.
 
@@ -194,6 +265,9 @@ Free plans only.
 Browser -> Vercel (pages). Browser -> Render (API) -> Neon, Sepolia RPC, Uniswap, CoinGecko. Wallet -> Sepolia: every transaction is signed in the wallet. The API holds no key and signs nothing.
 
 Contract addresses and explorer links: [packages/contracts/README.md](packages/contracts/README.md#sepolia-deployment). All three are verified on Etherscan, and their runtime bytecode matches the recorded build (checked 2026-12-12).
+
+<details>
+<summary>Deployment runbook, checks, free plan limits and troubleshooting</summary>
 
 ### First deployment
 
@@ -248,3 +322,65 @@ Create the new value, save it in the Render dashboard (the service redeploys), c
 | Indexer stays in `error`                    | See `lastError.kind`. Range limit: set `INDEXER_BLOCK_RANGE` to 10    |
 | Swaps "not set up on the server"            | `UNISWAP_API_KEY` is missing or rejected                              |
 | Vercel build stops on `NEXT_PUBLIC_API_URL` | Set it in the Vercel project, then redeploy                           |
+
+### Health endpoints
+
+| Endpoint              | Meaning                    | Response                                                                          |
+| --------------------- | -------------------------- | --------------------------------------------------------------------------------- |
+| `GET /health/live`    | The API process is running | 200 `{"status":"ok"}`                                                             |
+| `GET /health/ready`   | The API reaches PostgreSQL | 200 `{"status":"ok","database":"up"}`, or 503 with `code: "DATABASE_UNAVAILABLE"` |
+| `GET /health/indexer` | Indexer progress           | 200 with state and block numbers, or 503 when halted                              |
+
+Readiness checks the connection only, not that migrations are applied.
+
+</details>
+
+## Project structure
+
+| Path                 | Package                | Owns                               | May import        |
+| -------------------- | ---------------------- | ---------------------------------- | ----------------- |
+| `apps/web`           | `@stakeflow/web`       | Next.js UI                         | `packages/*`      |
+| `apps/api`           | `@stakeflow/api`       | NestJS API and indexer module      | `packages/*`      |
+| `packages/shared`    | `@stakeflow/shared`    | API request and response schemas   | `packages/config` |
+| `packages/config`    | `@stakeflow/config`    | TypeScript and ESLint presets      | No app            |
+| `packages/contracts` | `@stakeflow/contracts` | Solidity, deployment, ABIs         | `packages/config` |
+| `docs`               | -                      | Product and architecture documents | -                 |
+
+Apps never import each other. `packages/shared` holds the API schemas. See `docs/architecture/repository-structure.md`.
+
+Pinned versions and their reasons: `docs/architecture/technology-stack.md`.
+
+<details>
+<summary>API modules and web app layout</summary>
+
+### API layout
+
+| Module in `apps/api/src/modules` | Content                                    |
+| -------------------------------- | ------------------------------------------ |
+| `config/`                        | Environment validation                     |
+| `database/`                      | Prisma service                             |
+| `health/`                        | Liveness, readiness and indexer status     |
+| `chain/`                         | The only RPC client (Viem)                 |
+| `indexer/`                       | Sepolia event indexer. See its `README.md` |
+| `transactions/`                  | History API. See its `README.md`           |
+| `market/`                        | Price API. See its `README.md`             |
+| `portfolio/`                     | History snapshots. See its `README.md`     |
+| `swap/`                          | Swap quotes. See its `README.md`           |
+
+### Web app layout
+
+| Path in `apps/web/src`                     | Content                                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `app/`                                     | Routes: `/trade`, `/dashboard`, `/portfolio`, `/staking`, `/transactions`, `/admin`, `/settings` |
+| `components/ui/`                           | shadcn/ui components                                                                             |
+| `components/layout/`, `components/states/` | App shell and shared states                                                                      |
+| `features/`                                | wallet, pool, position, staking, portfolio, swap, history, admin                                 |
+| `lib/`                                     | Constants and utilities                                                                          |
+
+Design tokens are in `app/globals.css`. The theme is dark only. The first build downloads the Inter font from Google Fonts.
+
+</details>
+
+## License
+
+No license file has been added to this repository yet, so no permission to reuse, modify or redistribute the code is granted for the project as a whole. The Solidity sources carry their own `SPDX-License-Identifier: MIT` headers.
